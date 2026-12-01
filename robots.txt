@@ -1,0 +1,5 @@
+# every public page can be searched; the private app, tester and freebie-delivery pages carry their own noindex tag
+User-agent: *
+Disallow: /free/
+
+Sitemap: https://itslaurendupuis.com/sitemap.xml
