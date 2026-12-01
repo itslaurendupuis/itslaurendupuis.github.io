@@ -255,7 +255,7 @@ document.querySelectorAll('form[data-form]').forEach(function(f){
       .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
       .then(function(res){
         if(res.ok && (!res.j.status || res.j.status==='success' || res.j.status==='quarantined')){
-          f.outerHTML='<div class="done" role="status"><span class="big">You’re on the list!</span><p class="fine">Check your email and tap the button to confirm. Your free morning check-in downloads right after. (Peek in Promotions, just in case.)</p></div>';
+          f.outerHTML='<div class="done" role="status"><span class="big">You’re on the list!</span><p class="fine">Your morning check-in is on its way to your email. Peek in Promotions, just in case.</p></div>';
         } else { throw new Error(); }
       })
       .catch(function(){b.disabled=false;b.textContent='Save my spot →';m.textContent="That didn't go through. Check your email address and try again.";m.hidden=false;});
