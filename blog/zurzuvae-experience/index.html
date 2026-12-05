@@ -226,6 +226,7 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
 .changed li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
 .changed .m{font-weight:800;color:var(--accent)}
 @media (max-width:460px){.days li{grid-template-columns:52px 1fr;gap:12px;padding:14px}.days .d{width:52px;height:52px}.days .d b{font-size:24px}}
+#bar{display:none!important}
 </style>
 </head>
 <body>
@@ -391,34 +392,6 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
       <li><span class="m">✓</span><span>I'm learning that a hard day doesn't mean I'm going backwards, even though at first it definitely feels like it.</span></li>
     </ul>
 
-    <div class="helps">
-      <div>
-        <span class="lab">In my journal</span>
-        <p>If you're about to start, tapping a quick check-in each day is an easy way to see your 14 days add up. The journal also gathers what you tapped into a list you can bring to your doctor.</p>
-        <a class="more" href="/inside/#summaries">See the list for your doctor →</a>
-      </div>
-      <figure><img src="/waitlist/img/7-therapist.jpg" alt="The list for your therapist or doctor in the Finding Me Again journal" width="480" height="951" loading="lazy"><figcaption>The list for your therapist or doctor</figcaption></figure>
-    </div>
-
-    <section class="buy" id="join" aria-label="Finding Me Again">
-      <span class="kicker">Finding Me Again</span>
-      <div class="phones" aria-hidden="true">
-        <img src="/waitlist/img/1-today.jpg" alt="" width="480" height="951" loading="lazy">
-        <img src="/waitlist/img/2-morning.jpg" alt="" width="480" height="951" loading="lazy">
-        <img src="/waitlist/img/5-jar.jpg" alt="" width="480" height="951" loading="lazy">
-      </div>
-      <h2>The journal I made while I was still in it</h2>
-      <p>It's a journal on your phone for postpartum moms who are struggling, diagnosed or not. It's mostly taps, so it works even on the days you don't have the words.</p>
-      <form class="signup" action="https://app.kit.com/forms/10195710/subscriptions" method="post" data-form>
-        <label for="email1" style="position:absolute;left:-9999px">Your email</label>
-        <input id="email1" name="email_address" type="email" required autocomplete="email" placeholder="Your email address">
-        <button class="cta" type="submit">Save my spot →</button>
-        <p class="msg" role="status" hidden></p>
-      </form>
-      <p class="fine">You'll also get a printable morning check-in from the journal. No spam, and you can unsubscribe anytime.</p>
-      <a class="cta ghost" href="/inside/">Take the full tour</a>
-      <span class="note">made by a mom who's still in it</span>
-    </section>
 
     <h2 id="faq">Questions moms <em>ask me</em></h2>
     <div class="faq">
@@ -450,6 +423,28 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
         <p>I'm Lauren, a boy mom x2 in south Louisiana. I was diagnosed with severe postpartum depression in August 2026, and I share the honest parts while I'm still in it. Nobody paid me to write this.</p>
       </div>
     </div>
+
+    <h2 id="journal">About <em>my journal</em></h2>
+    <p>You don't need anything from me to get through your 14 days. But if you're curious about the journal I made, here's what it is.</p>
+    <section class="buy" id="join" aria-label="Finding Me Again">
+      <span class="kicker">Finding Me Again</span>
+      <div class="phones" aria-hidden="true">
+        <img src="/waitlist/img/1-today.jpg" alt="" width="480" height="951" loading="lazy">
+        <img src="/waitlist/img/2-morning.jpg" alt="" width="480" height="951" loading="lazy">
+        <img src="/waitlist/img/5-jar.jpg" alt="" width="480" height="951" loading="lazy">
+      </div>
+      <h2>The journal I made while I was still in it</h2>
+      <p>Finding Me Again is a journal app on your phone that I made for postpartum moms who are struggling, diagnosed or not. It's mostly taps, so it works even on the days you don't have the words. You do a quick check-in each day, and it gathers what you tapped into a list you can bring to your therapist or doctor.</p>
+      <form class="signup" action="https://app.kit.com/forms/10195710/subscriptions" method="post" data-form>
+        <label for="email1" style="position:absolute;left:-9999px">Your email</label>
+        <input id="email1" name="email_address" type="email" required autocomplete="email" placeholder="Your email address">
+        <button class="cta" type="submit">Save my spot →</button>
+        <p class="msg" role="status" hidden></p>
+      </form>
+      <p class="fine">You'll also get a printable morning check-in from the journal. No spam, and you can unsubscribe anytime.</p>
+      <a class="cta ghost" href="/inside/">Take the full tour</a>
+      <span class="note">made by a mom who's still in it</span>
+    </section>
 
     <div class="more">
       <span class="lab">More from me</span>
