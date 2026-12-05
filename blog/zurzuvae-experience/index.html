@@ -22,6 +22,7 @@
 {"@type":"Question","name":"How fast did Zurzuvae work for you?","acceptedAnswer":{"@type":"Answer","text":"For me it was not overnight. On day 4 I caught myself singing along to music, on day 5 I felt about 15% more like myself, and day 7 is when I really started recognizing myself again. Everyone is different, so ask your doctor what to expect for you."}},
 {"@type":"Question","name":"How long did it take to get Zurzuvae approved?","acceptedAnswer":{"@type":"Answer","text":"For me it took 12 days from the day my doctor prescribed it to my first dose. It went to a specialty pharmacy, my insurance needed a prior authorization, and they denied it. Then my ZURZUVAE For You rep found a grant that covered the cost, and I had it two days later."}},
 {"@type":"Question","name":"How sleepy does Zurzuvae make you?","acceptedAnswer":{"@type":"Answer","text":"Very sleepy for me. After my first dose I slept 12 hours and 9 minutes, and 16 hours later I still felt like I was waking up from anesthesia. The label says not to drive for at least 12 hours after each dose."}},
+{"@type":"Question","name":"Did you take any other medication with Zurzuvae?","acceptedAnswer":{"@type":"Answer","text":"I was taking Zoloft (sertraline) the whole time. I took 50 mg of Zoloft while I was on Zurzuvae, and now I take 75 mg. My doctor started switching me over to Zoloft around the same time Zurzuvae was prescribed. This is just what my doctor and I decided for me, so ask your doctor what's right for you."}},
 {"@type":"Question","name":"Did Zurzuvae cure your postpartum depression?","acceptedAnswer":{"@type":"Answer","text":"No, and I don't want anyone to think it did. It was a huge part of my recovery and I would do it again in a heartbeat, but I still take an antidepressant, I still go to therapy, and I have still had setbacks."}},
 {"@type":"Question","name":"Do you need help with your kids while taking Zurzuvae?","acceptedAnswer":{"@type":"Answer","text":"I did. Because of how sedated I was, especially at the beginning, I would not have felt comfortable being the only adult responsible for my babies overnight. Everyone reacts differently, so plan for it before your first dose."}},
 {"@type":"Question","name":"Can you breastfeed on Zurzuvae?","acceptedAnswer":{"@type":"Answer","text":"The Zurzuvae site says it passes into breast milk and it is not known if it can harm your baby. That is a question to talk through with your doctor before you start."}}
@@ -225,6 +226,13 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
 .changed{list-style:none;margin:18px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
 .changed li{display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start}
 .changed .m{font-weight:800;color:var(--accent)}
+.flow{margin:18px 0 0;padding:18px;background:var(--seed);border:1px solid var(--line);border-radius:18px}
+.flow .lbl{display:block;font-family:var(--cute);font-size:20px;color:var(--muted);margin-bottom:6px}
+.flow .row{display:flex;flex-wrap:wrap;gap:6px 4px;align-items:center;font-weight:700;font-size:15px}
+.flow .row span{background:var(--white);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
+.flow .row i{font-style:normal;color:var(--muted)}
+.flow .now{margin-top:14px}
+.flow .now span{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 @media (max-width:460px){.days li{grid-template-columns:52px 1fr;gap:12px;padding:14px}.days .d{width:52px;height:52px}.days .d b{font-size:24px}}
 #bar{display:none!important}
 </style>
@@ -382,6 +390,14 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
 
     <h2 id="after">How I feel <em>now</em></h2>
     <p>I personally consider Zurzuvae a huge part of my postpartum recovery. After it, I had several really good weeks where my anger was gone, and even when stressful things happened, I could handle them without completely spiraling or letting them take over my whole day.</p>
+    <p>After 12 days of Zurzuvae, I wrote about a morning that showed me how much had changed. I had forgotten about an appointment, and when the office called that morning, it didn't send me into orbit. I (eventually) laughed about it after chaotically getting us together and heading there.</p>
+    <div class="flow" aria-label="How hard moments used to go, and how they go now">
+      <span class="lbl">how situations like that used to go</span>
+      <div class="row"><span>trigger</span><i>→</i><span>overwhelm</span><i>→</i><span>spiral</span><i>→</i><span>breakdown</span><i>→</i><span>numbness, and no recovering</span></div>
+      <span class="lbl now">after 12 days of Zurzuvae</span>
+      <div class="row now"><span>regulate</span><i>→</i><span>problem solve</span><i>→</i><span>keep going</span></div>
+    </div>
+    <p>I'm able to work through the chaos now instead of being completely incapacitated by it. Y'all just don't understand how HUGEEEEE that was for me. I could cry.</p>
     <p>I don't want to give anyone the impression that it permanently cured my postpartum depression, because I'm still navigating it. I was on Zoloft, and I'm still taking it. I still go to therapy, and I've definitely had setbacks since finishing. Even so, I can finally say with confidence that I feel like myself again, and here's what has changed for me.</p>
     <ul class="changed">
       <li><span class="m">✓</span><span>I can get angry without the anger completely taking over.</span></li>
@@ -398,6 +414,7 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
       <details><summary>How fast did Zurzuvae work for you?</summary><p>For me it was not overnight. On day 4 I caught myself singing along to music, on day 5 I felt about 15% more like myself, and day 7 is when I really started recognizing myself again. Everyone is different, so ask your doctor what to expect for you.</p></details>
       <details><summary>How long did it take to get Zurzuvae approved?</summary><p>For me it took 12 days from the day my doctor prescribed it to my first dose. It went to a specialty pharmacy, my insurance needed a prior authorization, and they denied it. Then my ZURZUVAE For You rep found a grant that covered the cost, and I had it two days later.</p></details>
       <details><summary>How sleepy does Zurzuvae make you?</summary><p>Very sleepy for me. After my first dose I slept 12 hours and 9 minutes, and 16 hours later I still felt like I was waking up from anesthesia. The label says not to drive for at least 12 hours after each dose.</p></details>
+      <details><summary>Did you take any other medication with Zurzuvae?</summary><p>I was taking Zoloft (sertraline) the whole time. I took 50 mg of Zoloft while I was on Zurzuvae, and now I take 75 mg. My doctor started switching me over to Zoloft around the same time Zurzuvae was prescribed. This is just what my doctor and I decided for me, so ask your doctor what's right for you.</p></details>
       <details><summary>Did Zurzuvae cure your postpartum depression?</summary><p>No, and I don't want anyone to think it did. It was a huge part of my recovery and I would do it again in a heartbeat, but I still take an antidepressant, I still go to therapy, and I have still had setbacks.</p></details>
       <details><summary>Do you need help with your kids while taking it?</summary><p>I did. Because of how sedated I was, especially at the beginning, I would not have felt comfortable being the only adult responsible for my babies overnight. Everyone reacts differently, so plan for it before your first dose.</p></details>
       <details><summary>Can you breastfeed on Zurzuvae?</summary><p>The Zurzuvae site says it passes into breast milk and it is not known if it can harm your baby. That is a question to talk through with your doctor before you start.</p></details>
