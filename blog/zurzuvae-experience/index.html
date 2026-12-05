@@ -102,11 +102,11 @@ blockquote cite{display:block;margin-top:8px;font-family:var(--body);font-style:
 .buy h2{margin:0}
 .buy p{margin:0;max-width:30em;color:var(--muted)}
 .buy .note{font-family:var(--cute);font-size:22px;color:var(--ink);transform:rotate(-2deg)}
-.buy .phones{display:flex;justify-content:center;margin:6px 0 4px}
-.buy .phones img{width:118px;height:auto;border:5px solid var(--ink);border-radius:20px;box-shadow:0 10px 20px rgba(61,61,51,.18)}
-.buy .phones img:nth-child(1){transform:rotate(-7deg) translateX(16px)}
-.buy .phones img:nth-child(2){transform:translateY(-10px);position:relative;z-index:1}
-.buy .phones img:nth-child(3){transform:rotate(7deg) translateX(-16px)}
+.buy .phones{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;max-width:420px;margin:10px 0 8px;padding:0 4px;align-items:start}
+.buy .phones img{display:block;width:100%;height:auto;border:4px solid var(--ink);border-radius:16px;box-shadow:0 8px 16px rgba(61,61,51,.16);background:var(--white)}
+.buy .phones img:nth-child(1){transform:rotate(-3deg);margin-top:14px}
+.buy .phones img:nth-child(2){position:relative;z-index:1}
+.buy .phones img:nth-child(3){transform:rotate(3deg);margin-top:14px}
 .cta{display:inline-block;background:var(--accent);color:var(--onaccent);text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:15px 26px;border-radius:999px}
 .cta.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 .cta:hover{transform:translateY(-1px)}
@@ -378,7 +378,7 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
       <li><span class="d"><small>days</small><b>8+</b></span><div><h3>Finishing all 14 days</h3><p>I did the entire 14-day treatment. It didn't take my depression away all at once. I had improvements while I was still having breakdowns, rage, and side effects, which was such a weird experience.</p></div></li>
     </ol>
 
-    <blockquote class="pull">I could feel pieces of myself coming back while I was still actively struggling.<cite>me, about my 14 days</cite></blockquote>
+    <blockquote class="pull">I could feel pieces of myself coming back while I was still actively struggling.</blockquote>
 
     <h2 id="after">How I feel <em>now</em></h2>
     <p>I personally consider Zurzuvae a huge part of my postpartum recovery. After it, I had several really good weeks where my anger was gone, and even when stressful things happened, I could handle them without completely spiraling or letting them take over my whole day.</p>
@@ -425,7 +425,7 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
     </div>
 
     <h2 id="journal">About <em>my journal</em></h2>
-    <p>You don't need anything from me to get through your 14 days. But if you're curious about the journal I made, here's what it is.</p>
+    <p>You don't need anything from me to get through your 14 days, but if you're curious about the journal I made, here's what it is.</p>
     <section class="buy" id="join" aria-label="Finding Me Again">
       <span class="kicker">Finding Me Again</span>
       <div class="phones" aria-hidden="true">
@@ -433,7 +433,7 @@ form.tsign button[disabled]{opacity:.6;cursor:wait}
         <img src="/waitlist/img/2-morning.jpg" alt="" width="480" height="951" loading="lazy">
         <img src="/waitlist/img/5-jar.jpg" alt="" width="480" height="951" loading="lazy">
       </div>
-      <h2>The journal I made while I was still in it</h2>
+      <h2>I made this journal while I was still in it</h2>
       <p>Finding Me Again is a journal app on your phone that I made for postpartum moms who are struggling, diagnosed or not. It's mostly taps, so it works even on the days you don't have the words. You do a quick check-in each day, and it gathers what you tapped into a list you can bring to your therapist or doctor.</p>
       <form class="signup" action="https://app.kit.com/forms/10195710/subscriptions" method="post" data-form>
         <label for="email1" style="position:absolute;left:-9999px">Your email</label>
