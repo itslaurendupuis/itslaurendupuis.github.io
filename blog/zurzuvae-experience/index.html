@@ -193,6 +193,16 @@ form.signup button[disabled]{opacity:.6;cursor:wait}
 .dm.ig{background:var(--accent);color:var(--onaccent)}
 .dm.fb{background:var(--white);color:var(--ink);border:1.5px solid var(--ink)}
 .callnow{background:var(--blush)}
+.freebie{margin-top:34px;background:var(--petal);border:1.5px solid var(--ink);border-radius:26px 26px 26px 6px;box-shadow:-7px 7px 0 var(--sage);padding:22px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1fr);gap:20px;align-items:center}
+.freebie img{width:100%;height:auto;border-radius:12px}
+.freebie h2{margin:6px 0 0;font-size:clamp(28px,6.5vw,34px)}
+.freebie p{margin:10px 0 0;font-size:15.5px;line-height:1.55}
+form.tsign{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+form.tsign input{font:inherit;font-size:16px;padding:14px 18px;border-radius:999px;border:1.5px solid var(--ink);background:var(--white);color:var(--ink);width:100%;min-height:50px}
+form.tsign button{font-family:var(--body);cursor:pointer;border:0;width:100%;min-height:50px}
+form.tsign button[disabled]{opacity:.6;cursor:wait}
+.freebie .done{align-items:flex-start;margin-top:14px}
+@media (max-width:600px){.freebie{grid-template-columns:1fr;padding:18px}}
 .days li.turn{background:var(--blush)}
 .days li.turn .d{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
 .days li.turn .d small{color:var(--onaccent)}
@@ -237,10 +247,12 @@ form.signup button[disabled]{opacity:.6;cursor:wait}
       <li>For me the sleepiness was no joke, and I had breakdowns and rage even while I could feel pieces of myself coming back.</li>
       <li>Day 7 is when I really started recognizing myself again. I finished all 14 days and I would do it again in a heartbeat.</li>
       <li>It didn't cure my postpartum depression. I still take an antidepressant and go to therapy.</li>
+      <li>I made a <a href="#tracker">free 14-night tracker</a> you can print before your first night.</li>
     </ul>
     <nav class="toc" aria-label="In this post">
       <a href="#approval">Getting it approved</a>
       <a href="#ready">Before day 1</a>
+      <a href="#tracker">Free tracker</a>
       <a href="#days">Day by day</a>
       <a href="#after">After the 14 days</a>
       <a href="#faq">Questions</a>
@@ -321,6 +333,22 @@ form.signup button[disabled]{opacity:.6;cursor:wait}
       <p class="note2">This is my own list from my 14 days plus what the label says. Your doctor's instructions come first.</p>
     </div>
     <p>I absolutely needed my village. Based on how sedated I was, especially in the beginning, I would not have felt comfortable being the only adult responsible for my babies overnight. I know firsthand how hard it is to need help while also feeling guilty for needing it. You deserve to get better, and needing help to do that doesn't make you a burden.</p>
+
+    <section class="freebie" id="tracker" aria-label="Free Zurzuvae tracker">
+      <img src="/img/blog/zurzuvae-tracker-preview.jpg" alt="Preview of the free My 14 Nights Zurzuvae tracker: a before-night-1 checklist, questions for your doctor, and a card for each of the 14 nights" width="900" height="820" loading="lazy">
+      <div>
+        <span class="kicker">Free printable</span>
+        <h2>My 14 nights: <em>a Zurzuvae tracker</em></h2>
+        <p>The page I wish I had before my first night. It has the "before night 1" list, questions to ask your doctor, and a spot for each of your 14 nights so you can show your doctor exactly how it went.</p>
+        <form class="tsign" action="https://app.kit.com/forms/10289096/subscriptions" method="post" data-form data-done="Check your email, your tracker is on its way. Peek in Promotions, just in case." data-label="Send me the tracker →">
+          <label for="email0" style="position:absolute;left:-9999px">Your email</label>
+          <input id="email0" name="email_address" type="email" required autocomplete="email" placeholder="Your email address">
+          <button class="cta" type="submit">Send me the tracker →</button>
+          <p class="msg" role="status" hidden></p>
+        </form>
+        <p class="fine">It's free. No spam, and you can unsubscribe anytime.</p>
+      </div>
+    </section>
 
     <h2 id="days">My Zurzuvae experience, <em>day by day</em></h2>
     <p>I wrote these down while it was happening, so this is exactly how it went for me. Everybody reacts differently, and yours might look nothing like mine.</p>
@@ -471,10 +499,10 @@ form.signup button[disabled]{opacity:.6;cursor:wait}
         .then(function(r){return r.json().catch(function(){return {};}).then(function(j){return {ok:r.ok,j:j};});})
         .then(function(res){
           if(res.ok && (!res.j.status || res.j.status==='success' || res.j.status==='quarantined')){
-            f.outerHTML='<div class="done" role="status"><span class="big">You’re on the list!</span><p class="fine">Check your email for your morning check-in. Peek in Promotions, just in case.</p></div>';
+            f.outerHTML=f.dataset.done?'<div class="done" role="status"><span class="big">It’s on its way!</span><p class="fine">'+f.dataset.done+'</p></div>':'<div class="done" role="status"><span class="big">You’re on the list!</span><p class="fine">Check your email for your morning check-in. Peek in Promotions, just in case.</p></div>';
           } else { throw new Error(); }
         })
-        .catch(function(){b.disabled=false;b.textContent='Save my spot →';m.textContent="That didn't go through. Check your email address and try again.";m.hidden=false;});
+        .catch(function(){b.disabled=false;b.textContent=f.dataset.label||'Save my spot →';m.textContent="That didn't go through. Check your email address and try again.";m.hidden=false;});
     });
   });
 })();
