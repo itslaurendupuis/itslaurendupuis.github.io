@@ -14,15 +14,15 @@
 <meta property="og:image" content="https://itslaurendupuis.com/img/og-home.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Homemade+Apple&family=Instrument+Serif:ital@0;1&family=Nunito:wght@400;600;700;800&display=swap">
 <style>
 /* Blog post: same tokens as the rest of itslaurendupuis.com. Narrow reading column, seed-paper hero, a tap-to-check "is this you" list, then each sign paired with the journal screen that helps with it. */
 :root{
-  --white:#FFFDFB; --petal:#F7F4F1; --blush:#E9E3DE; --pink:#D2BCAF; --seed:#F2EDE5; --sage:#C2C0B3; --ink:#3D3D33; --muted:#5C5B50; --line:#DDD4CD; --accent:#996444; --onaccent:#FFFFFF; --dark:#24201F;
-  --cute:"Gochi Hand","Bradley Hand",cursive; --serif:"Instrument Serif",Georgia,serif; --body:"Nunito",system-ui,sans-serif;
+  --white:#FFFDFB; --petal:#F6F2EB; --blush:#E5DED4; --pink:#D2BCAF; --seed:#F2EDE5; --sage:#C2C0B3; --ink:#2B201B; --muted:#6B5E55; --line:#DDD3C7; --accent:#996444; --onaccent:#FFFFFF; --dark:#2B201B;
+  --hw:"Homemade Apple","Bradley Hand",cursive; --serif:"Instrument Serif",Georgia,serif; --body:"Nunito",system-ui,sans-serif;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--white:#2A2B26;--petal:#1F201C;--blush:#2C2D28;--pink:#8A7468;--seed:#26271F;--sage:#4A4A40;--ink:#ECE9E2;--muted:#B9B6AA;--line:#3F4039;--accent:#C98B62;--onaccent:#1F201C;--dark:#161513;color-scheme:dark}}
-:root[data-theme="dark"]{--white:#2A2B26;--petal:#1F201C;--blush:#2C2D28;--pink:#8A7468;--seed:#26271F;--sage:#4A4A40;--ink:#ECE9E2;--muted:#B9B6AA;--line:#3F4039;--accent:#C98B62;--onaccent:#1F201C;--dark:#161513;color-scheme:dark}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--white:#2B201B;--petal:#221A16;--blush:#30241E;--pink:#8A7468;--seed:#26271F;--sage:#4A4A40;--ink:#F3EFE8;--muted:#C9BDB1;--line:#4A3B33;--accent:#C98B62;--onaccent:#221A16;--dark:#161513;color-scheme:dark}}
+:root[data-theme="dark"]{--white:#2B201B;--petal:#221A16;--blush:#30241E;--pink:#8A7468;--seed:#26271F;--sage:#4A4A40;--ink:#F3EFE8;--muted:#C9BDB1;--line:#4A3B33;--accent:#C98B62;--onaccent:#221A16;--dark:#161513;color-scheme:dark}
 *{box-sizing:border-box}
 body{margin:0;background:var(--white);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.7}
 a{color:var(--accent)}
@@ -30,13 +30,13 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--pink);outline-offse
 .page{max-width:640px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));padding-block:24px 120px}
 .topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
 .topbar a{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);text-decoration:none}
-.topbar .mini{font-family:var(--cute);font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink)}
+.topbar .mini{font-family:var(--serif);font-size:22px;letter-spacing:0;text-transform:none;color:var(--ink)}
 
 .hero{background:var(--seed) url(/waitlist/img/seed.svg);border:1.5px solid var(--ink);border-radius:6px 26px 26px 26px;box-shadow:7px 7px 0 var(--pink);padding:30px 24px 28px}
 .kicker{font-size:11.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
 h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0;text-wrap:balance}
 h1{font-size:clamp(36px,9vw,52px);line-height:1.02;margin-top:12px}
-h1 em{font-family:var(--cute);font-style:normal;color:var(--accent);font-size:.82em}
+h1 em{font-family:var(--serif);font-style:italic;color:var(--ital);color:var(--accent)}
 .dek{font-size:18px;color:var(--muted);margin:14px 0 0;max-width:34em}
 .byline{display:flex;align-items:center;gap:12px;margin-top:20px;font-size:13.5px;color:var(--muted);line-height:1.4}
 .byline img{width:48px;height:48px;border-radius:50%;object-fit:cover;object-position:50% 20%;border:2px solid var(--ink)}
@@ -45,13 +45,13 @@ h1 em{font-family:var(--cute);font-style:normal;color:var(--accent);font-size:.8
 article>p,article>.lede{margin:22px 0 0}
 .lede{font-family:var(--serif);font-style:italic;font-size:25px;line-height:1.3}
 h2{font-size:clamp(30px,7vw,38px);line-height:1.08;margin:54px 0 0}
-h2 em{font-family:var(--cute);font-style:normal;color:var(--accent);font-size:.85em}
+h2 em{font-family:var(--serif);font-style:italic;color:var(--ital);color:var(--accent)}
 h3{font-size:27px;line-height:1.15;margin:44px 0 0}
-h3 .n{font-family:var(--cute);color:var(--accent);margin-right:6px}
+h3 .n{font-family:var(--serif);color:var(--accent);margin-right:6px}
 
 /* Is this you list */
 .check{margin-top:22px;background:var(--petal);border:1.5px solid var(--ink);border-radius:22px;padding:22px 18px}
-.check .hint{font-family:var(--cute);font-size:21px;line-height:1.2;transform:rotate(-1.5deg);display:inline-block}
+.check .hint{font-family:var(--serif);font-style:italic;font-size:21px;line-height:1.2;transform:rotate(-1.5deg);display:inline-block}
 .check ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:9px}
 .check button{all:unset;box-sizing:border-box;cursor:pointer;width:100%;display:grid;grid-template-columns:28px 1fr;gap:12px;align-items:start;background:var(--white);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;line-height:1.4}
 .check button .box{width:26px;height:26px;border:2px solid var(--ink);border-radius:8px;display:grid;place-content:center;font-weight:800;color:var(--onaccent)}
@@ -86,7 +86,7 @@ blockquote cite{display:block;margin-top:8px;font-family:var(--body);font-style:
 .buy{margin-top:40px;background:var(--seed) url(/waitlist/img/seed.svg);border:1.5px solid var(--ink);border-radius:26px 26px 26px 6px;box-shadow:-7px 7px 0 var(--sage);padding:28px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
 .buy h2{margin:0}
 .buy p{margin:0;max-width:30em;color:var(--muted)}
-.buy .note{font-family:var(--cute);font-size:22px;color:var(--ink);transform:rotate(-2deg)}
+.buy .note{font-family:var(--hw);font-size:15px;color:var(--ink);transform:rotate(-2deg);line-height:1.55}
 .buy .phones{display:flex;justify-content:center;margin:6px 0 4px}
 .buy .phones img{width:118px;height:auto;border:5px solid var(--ink);border-radius:20px;box-shadow:0 10px 20px rgba(61,61,51,.18)}
 .buy .phones img:nth-child(1){transform:rotate(-7deg) translateX(16px)}
@@ -95,7 +95,7 @@ blockquote cite{display:block;margin-top:8px;font-family:var(--body);font-style:
 .cta{display:inline-block;background:var(--accent);color:var(--onaccent);text-decoration:none;font-size:13px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;padding:15px 26px;border-radius:999px}
 .cta.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 .cta:hover{transform:translateY(-1px)}
-.result .cta{background:#D8B6B8;color:#24201F}
+.result .cta{background:#D8B6B8;color:#2B201B}
 
 .faq{margin-top:18px;display:flex;flex-direction:column;gap:10px}
 .faq details{background:var(--petal);border:1.5px solid var(--ink);border-radius:16px;padding:14px 16px}
@@ -122,6 +122,10 @@ footer a{color:var(--muted)}
 .post h2{font-size:27px;margin:6px 0 0}
 .post p{margin:8px 0 0;font-size:15px;color:var(--muted)}
 .post img{width:96px;height:auto;border:5px solid var(--ink);border-radius:18px;transform:rotate(3deg)}
+
+:root{--ital:#7B5136}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ital:#E2C7A8}}
+:root[data-theme="dark"]{--ital:#E2C7A8}
 </style>
 </head>
 <body>
