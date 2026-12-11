@@ -520,7 +520,7 @@ function relay(all,size,seed,top=0){all=all.filter(p=>!p.lab);const z=zOf(size,t
   [...best.ph,...best.wd].forEach((p,i)=>{const w=z.w*.16;best.out.push({...p,x:z.w*(.15+.7*R()),y:z.h*(.15+.7*R()),w,h:w*p.h/p.w,r:0})});return layDeco(best.out,deco,z,R).map(p=>({...p,y:p.y+top}))}
 function genBoard(keys,size,seed,top=0){const z=zOf(size,top),R=rng(seed),as=A.filter(a=>keys.includes(a.k)),use=as.length?as:[A[0]];
   const lists=use.map(a=>mix(a.p,R)),ph=[];for(let i=0;i<14;i++)lists.forEach(l=>{if(l[i]!=null&&!ph.includes(l[i]))ph.push(l[i])});mix(A[0].p,R).forEach(x=>{if(!ph.includes(x)&&ph.length<26)ph.push(x)});
-  const ws=use.map(a=>{const w=words(a);return{big:mix(w.big,R),mid:mix(w.mid,R),sm:mix(w.sm,R)}}),wd=[{k:'word',txt:'2027',st:'esp',f:0,z:'big'}];let c=1,hw=0;
+  const kid=/\bmom friend\b|\bmom\b.*\band\b|their mom|\bkids\b|\bthem\b|sitter|husband|just us two|nobody needed me|bathroom door|bedtime for all|made people|field trip|night shift|yelling/i,nk=l=>mix(S.mom?l:l.filter(t=>!kid.test(plain(t))),R),ws=use.map(a=>{const w=words(a);return{big:nk(w.big),mid:nk(w.mid),sm:nk(w.sm)}}),wd=[{k:'word',txt:'2027',st:'esp',f:0,z:'big'}];let c=1,hw=0;
   const pick=(z,i)=>{const w=ws[i%ws.length][z].shift();if(!w)return;const st=PAL[c++%PAL.length],f=z==='mid'&&!hw&&c>4?(hw=1,3):z==='sm'?[0,1,2,0][c%4]:0;wd.push({k:'word',txt:w,st,f,z})};
   pick('big',0);for(let i=0;i<18;i++){pick(['mid','sm','sm','mid','big'][i%5],i+1)}
   return dress(collage(ph.map(x=>({k:'photo',src:pad(x),s:'sq'})),wd,z,seed,z.cols).out,size,seed,keys,z).map(p=>({...p,y:p.y+top}))}
@@ -933,7 +933,7 @@ Promise.all(['400 40px "Instrument Serif"','italic 400 40px "Instrument Serif"',
 phLoad.then(()=>{if(Object.keys(PH).length)render()});
 if(!PREVIEW&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(r=>setTimeout(()=>r.active&&r.active.postMessage('pics'),5000)).catch(()=>{});
 if(!PREVIEW)try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-window.__vb={pick(id){sel=id;tools();repaint()},wins,layout,pdfFor,playStop,get S(){return S},act,genBoard,relay,pic,pdf,board};
+window.__vb={drawP,render,pick(id){sel=id;tools();repaint()},wins,layout,pdfFor,playStop,get S(){return S},act,genBoard,relay,pic,pdf,board};
 }
 
 </script>
