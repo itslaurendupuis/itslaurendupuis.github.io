@@ -513,7 +513,7 @@ function collage(ph,wd,size,seed,n,wide=true,bal=false){
       if(f>1.75){bad+=f;f=1.75}
       let yy=y0;for(const [it,nh] of ls){const h=nh*f;out.push({...it,id:uid(),x:X(c,1)+(R()-.5)*g*.5,y:yy+h/2,w:cw*(.97+R()*.05),h,r:tilt()});yy+=h+g}}}
   out.forEach(p=>{delete p.z;if(['round','heart','scal','flower'].includes(p.s)||(BOX[p.box]||{}).fix)p.w=p.h=Math.min(p.w,p.h)});
-  return{out,left:ph.length+wd.length,ph,wd,score:(ph.length+wd.length)*3+empty*12+bad*2+Math.abs(n-z.cols)*.4}}
+  return{out,gap:empty*12+bad*2,left:ph.length+wd.length,ph,wd,score:(ph.length+wd.length)*3+empty*12+bad*2+Math.abs(n-z.cols)*.4}}
 function relay(all,size,seed,top=0){all=all.filter(p=>!p.lab);const z=zOf(size,top),R=rng(seed),deco=all.filter(isDeco),items=all.filter(p=>!isDeco(p)),ph=mix(items.filter(p=>p.k==='photo'),R);let wd=mix(items.filter(p=>p.k!=='photo').map(p=>({...p,z:p.txt&&plain(p.txt).length<9?'big':plain(p.txt||'').length<17?'sm':'mid'})),R);
   const yr=wd.findIndex(p=>p.txt==='2027');if(yr>=0)wd.unshift(wd.splice(yr,1)[0]);
   let best;for(let n=2;n<=8;n++)for(const w of [true,false])for(let q=0;q<8;q++){const t=collage(ph,wd,z,seed+n+q*131,n,w&&items.length>6,q%2===0);if(!w)t.score+=2.5;if(!best||t.score<best.score)best=t}
@@ -523,7 +523,9 @@ function genBoard(keys,size,seed,top=0){const z=zOf(size,top),R=rng(seed),as=A.f
   const kid=/\bmom friend\b|\bmom\b.*\band\b|their mom|\bkids\b|\bthem\b|sitter|husband|just us two|nobody needed me|bathroom door|bedtime for all|made people|field trip|night shift|yelling/i,nk=l=>mix(S.mom?l:l.filter(t=>!kid.test(plain(t))),R),ws=use.map(a=>{const w=words(a);return{big:nk(w.big),mid:nk(w.mid),sm:nk(w.sm)}}),wd=[{k:'word',txt:'2027',st:'esp',f:0,z:'big'}];let c=1,hw=0;
   const pick=(z,i)=>{const w=ws[i%ws.length][z].shift();if(!w)return;const st=PAL[c++%PAL.length],f=z==='mid'&&!hw&&c>4?(hw=1,3):z==='sm'?[0,1,2,0][c%4]:0;wd.push({k:'word',txt:w,st,f,z})};
   pick('big',0);for(let i=0;i<18;i++){pick(['mid','sm','sm','mid','big'][i%5],i+1)}
-  return dress(collage(ph.map(x=>({k:'photo',src:pad(x),s:'sq'})),wd,z,seed,z.cols).out,size,seed,keys,z).map(p=>({...p,y:p.y+top}))}
+  /* try a few and keep the one that is a little more pictures than words */
+  let best;const all=ph.map(x=>({k:'photo',src:pad(x),s:'sq'}));for(let q=0;q<40;q++){const t=collage(all,wd.map(o=>({...o})),z,seed+q*1009,z.cols),n=t.out.filter(o=>o.k==='photo').length/(t.out.length||1),sc=Math.abs(n-.56)*20+t.gap;if(!best||sc<best.sc)best={o:t.out,sc}}
+  return dress(best.o,size,seed,keys,z).map(p=>({...p,y:p.y+top}))}
 const newBoard=(size,p=[],bg='cream',n)=>{const b={id:uid(),n:n||'My 2027 board',size,bg,p,clk:size==='phone'?1:0};S.boards.push(b);S.cur=b.id;return b};
 const board=()=>S.boards.find(b=>b.id===S.cur)||S.boards[0]||null;
 function sampleBoard(){const q={...SAMPLE_ITEMS,size:innerWidth<700?'paper':'wide'},ph=q.photos.map(x=>({k:'photo',src:pad(x),s:'sq'})),wd=[{k:'word',txt:'2027',st:'esp',f:0,z:'big'},...q.words.map(([txt,st,z,f])=>({k:'word',txt,st,z,f:f||0}))];return newBoard(q.size,dress(collage(ph,wd,q.size,q.seed,SIZES[q.size].cols).out,q.size,q.seed,q.areas),'cream',S.boards.length?'Example with stickers':'My 2027 board')}
@@ -725,7 +727,7 @@ const ACT={
   mypic(){needBoard();$('#pfile').click()},wordsh(){sel=null;tools();wordSheet()},wcat(e){wordCat=e.dataset.k;wordSheet()},
   wadd(e){const d=e.dataset;addP({k:d.k,txt:d.t.replace(/’/g,"'"),st:d.st,f:+d.f,...(d.k==='check'?{amt:d.amt,wr:d.wr}:{})});sel=null;changed();toast('Added to your board')},
   stks(){sel=null;tools();repaint();stkSheet()},scat(e){stkCat=e.dataset.k;stkSheet()},boxes(){sel=null;tools();repaint();boxSheet()},bcat(e){boxCat=e.dataset.k;boxSheet()},
-  drop(o){const b=needBoard(),z=SIZES[b.size],wide=innerWidth>=900;addP({...o,x:z.w*(.5+(Math.random()-.5)*.3),y:z.h*(.45+(Math.random()-.5)*.3)});if(!wide)closeSheet()},
+  drop(o){const b=needBoard(),z=SIZES[b.size],wide=innerWidth>=900;const t=topOf(b),cl=b.p.filter(p=>p.k==='stk'||p.box);let at;for(let i=0;i<14;i++){const x=z.w*(.18+.64*Math.random()),y=t+(z.h-t)*(.2+.5*Math.random()),d=Math.min(z.w,...cl.map(p=>Math.hypot(p.x-x,p.y-y)));if(!at||d>at.d)at={x,y,d}}addP({...o,x:at.x,y:at.y});if(!wide)closeSheet()},
   sadd(e){const s=SM[e.dataset.k],z=SIZES[needBoard().size],u=Math.sqrt(z.w*z.h),w=u*(s.g==='doodles'?(s.ar<.6?.22:.13):/^t-/.test(s.id)?.2:s.g==='tape'?.09:.14);ACT.drop({k:'stk',s:s.id,st:s.g==='doodles'?'coc':'all',w,h:w*s.ar,r:s.ar<.2?0:+((Math.random()-.5)*14).toFixed(1)})},
   sayadd(e){const[t,o]=SAY[+e.dataset.i],z=SIZES[needBoard().size];ACT.drop({k:'word',txt:t.replace(/’/g,"'"),f:0,...o,...bxSize(o,Math.sqrt(z.w*z.h)),r:+((Math.random()-.5)*8).toFixed(1)})},
   badd(e){const k=e.dataset.k,b=BOX[k],z=SIZES[needBoard().size],s=bxSize({box:k},Math.sqrt(z.w*z.h));ACT.drop({k:'word',box:k,txt:b.sh?'':'your *words*',st:b.st||'esp',f:b.f||0,...s,r:0});if(!b.sh)editSheet()},

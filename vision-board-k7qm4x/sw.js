@@ -1,5 +1,5 @@
 // saves the app on the phone so it opens without wifi. Change the version when the app changes; pictures stay in their own drawer.
-const C='vision-board-v2',P='vision-board-pics-v1',PICS=173;
+const C='vision-board-v3',P='vision-board-pics-v1',PICS=173;
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(['./','./manifest.webmanifest','./icon-192.png','./icon-512.png','./icon-180.png'])).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('vision-board-')&&k!==C&&k!==P).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 // the page asks for this a few seconds after it opens: every picture, a few at a time
