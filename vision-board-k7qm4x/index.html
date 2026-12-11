@@ -146,21 +146,24 @@ const WORDS_RAW={"goals": {"big": ["dream *big*", "*goals*"], "mid": ["I said I 
 const AFF_ME=["I'm allowed to *want more.*", "I'm really good *at what I do.*", "Money comes to me, *and it stays.*", "I finish *what I start.*", "I'm the kind of woman *who goes.*", "I can do *hard things.*", "I trust *my own timing.*", "I'm worth *the good stuff.*", "I don't need permission *to start.*", "I get paid well *for what I know.*", "My body is *strong.*", "I say what I want *out loud.*", "I'm becoming *who I said I'd be.*", "I let go of *what isn't mine.*", "I'm easy *to love.*", "I'm proud *of me.*", "I can walk into *any room.*", "I make time for *what I love.*", "Good things *keep happening to me.*", "I take care of *myself first.*", "I'm not scared *of being seen.*", "My dreams are *allowed to be big.*", "I choose *me.*", "This is the year *I do it.*"],AFF_MOM=["I'm a good mom on the hard days *too.*", "I can love my kids and *need a break* from them.", "I don't have to *earn a nap.*", "I can ask for help *before I'm drowning.*", "My kids don't need perfect, *they need me.*", "I can want more than this and *still love this.*", "I can start over at *2 in the afternoon.*", "I can say no and *leave it at that.*", "I matter *in my own house.*", "I'm doing more than *anybody can see.*", "I can be proud of *small things.*", "My body made people, and *I'm going to be nice to it.*", "I can sit down *before it's all done.*", "I can *change my mind.*", "I'm teaching my kids that *moms are people.*", "I can have people over with *toys on the floor.*", "I can be *new at something.*", "I'm allowed to spend money *on me.*", "I will be *in the pictures* this year.", "I'm getting *better with money.*", "I can make *my own money.*", "What I make is *worth paying for.*", "I can say sorry to my kids *and move on.*", "I'm *not behind.*", "I trust myself *with my own kids.*", "It's okay that *this is hard.*", "I can have good days now, *not just when they're older.*", "I'm somebody *outside of this house.*", "I can rest *before I'm sick.*", "I let people *love me.*", "I don't owe anybody *a clean house.*", "I'm allowed to *feel good.*", "I can miss my old life *and love this one.*", "This year has *room for me* in it.", "I'm safe, I'm loved, *I'm here.*", "God picked me *to be their mom.*", "I can go *by myself.*", "I can do it scared *and still do it.*", "I'm raising *good people.*", "I'm going to *like my life.*"],YEARW=["abundance", "success", "confident", "wealth", "adventure", "balance", "bold", "create", "strong", "grateful", "happy", "discipline", "fearless", "love", "glow", "power", "heal", "wild", "peace", "change", "rise", "believe", "energy", "shine", "rest", "enough", "brave", "slow", "joy", "steady", "grow", "lighter", "present", "begin", "trust", "play", "yes", "healthy", "rich", "simple", "open", "soft", "focus", "faith", "home", "free", "finish", "me"],SLIPS=["sit down while the dishes wait", "buy the thing for herself", "leave the party early", "say no without a reason", "be in the picture, exactly as she is", "go somewhere all by herself"],QUEST=["What would I do if I knew for sure it would work?", "What do I want to be bragging about next December?", "What did I love doing when I was a kid?", "What do I keep saying I'll do when things slow down?", "Where have I always wanted to go?", "What would I buy or fix first if money wasn't tight?", "What do I want to stop doing?", "What's one thing I want that's only for me?"];
 // which pictures and words belong to each thing a person can want
 const A=[
- {k:'dream big',p:[3,5,153,161,170,10,15,26,28,68,70,115,137,47,2],w:['goals','mindset']},
- {k:'career',p:[9,10,154,170,169,11,12,13,14,15,57,60,61,58,59,62,105,106],w:['career','mom work']},
- {k:'money',p:[16,18,163,164,169,54,55,56,17,59,11,13],w:['wealth','mom money']},
- {k:'travel',p:[0,1,153,157,166,172,2,3,4,5,6,7,8,36,37,38,41,42,43,47,49,50,51,13,152],w:['travel',"mom let's go"]},
- {k:'my body',p:[28,29,157,158,159,172,30,27,63,64,65,66,67,102,46,5],w:['strong and healthy','mom body']},
- {k:'love',p:[31,32,156,25,108,109,110,118,23],w:['love','mom love']},
+ {k:'dream big',p:[3,5,173,153,161,170,10,15,26,28,68,70,115,137,47,2],w:['goals','mindset']},
+ {k:'career',p:[9,10,179,154,170,169,11,12,13,14,15,57,60,61,58,59,62,105,106],w:['career','mom work']},
+ {k:'money',p:[16,18,178,163,164,169,54,55,56,17,59,11,13],w:['wealth','mom money']},
+ {k:'travel',p:[0,1,177,182,153,157,166,172,2,3,4,5,6,7,8,36,37,38,41,42,43,47,49,50,51,13,152],w:['travel',"mom let's go"]},
+ {k:'my body',n:'my health',p:[28,29,181,157,158,159,172,30,27,63,64,65,66,67,102,46,5],w:['strong and healthy','mom body']},
+ {k:'love',p:[31,32,183,156,25,108,109,110,118,23],w:['love','mom love']},
  {k:'confidence',p:[24,22,170,157,161,83,84,81,82,85,23,87,151,60],w:['confidence']},
- {k:'learn and make',p:[33,52,165,168,161,53,35,34,62,78,89,99,100,101,104,105,120],w:['learn and make']},
+ {k:'learn and make',p:[33,52,174,176,165,168,161,53,35,34,62,78,89,99,100,101,104,105,120],w:['learn and make']},
+ {k:'school',p:[173,174,175,176,161,120,12,89,15,78,62,34,56,165],w:['school']},
  {k:'dream home',p:[93,19,162,20,21,55,44,94,95,89,90,69,82,86,88,91,96,17],w:['dream home','mom home']},
- {k:'rest',p:[71,72,155,166,153,73,74,75,77,79,21,34,67,68,76,88,97,98,119,48,40,45,46],w:['mom rest','mom calm mind']},
+ {k:'rest',p:[71,72,180,182,155,166,153,73,74,75,77,79,21,34,67,68,76,88,97,98,119,48,40,45,46],w:['mom rest','mom calm mind']},
+ {k:'self care',p:[180,71,81,84,22,155,72,158,73,97,66,85,80,98,75],w:['self care']},
  {k:'friends and fun',p:[26,39,160,167,111,112,113,114,25,115,122,23,40,140],w:['mom my people']},
  {k:'faith',p:[107,117,75,68,118,137],w:['mom faith']},
  {k:'my kids',p:[129,134,171,131,135,138,136,124,125,126,127,128,130,132,133,139,140,141,142,143,145,146,147,148,149,144,121,123],w:['mom my kids','mom real mom goals']},
- {k:'me again',p:[85,22,159,165,155,172,87,83,98,68,60,30,103,116,150,80,84],w:['mom me again']},
+ {k:'me again',p:[85,22,180,159,165,155,172,87,83,98,68,60,30,103,116,150,80,84],w:['mom me again']},
 ];
+const lab=a=>a.n||a.k;
 const pad=n=>String(n).padStart(3,'0');
 const words=a=>{const o={big:[],mid:[],sm:[]};a.w.forEach(k=>{const w=WORDS_RAW[k];if(w)for(const z in o)o[z].push(...w[z])});return o};
 const LIFE=["Career","Money","Health","Love","Travel","Home","Learn and make","Friends and fun","Family","Just for me"];
@@ -209,6 +212,11 @@ const WORDG={
 };
 const WORDL=Object.assign({},...Object.values(WORDG)),YEARALL=[...new Set([...Object.keys(WORDL),...YEARW])];
 const LOOK26=['The best day I had in 2026','Something I did that I didn’t think I could','What wore me out','What I want a whole lot more of','What I’m not dragging into 2027','The person I want to see more of'];
+/* words for the parts of life the printable doesn't have (2026-12-10, her cheat sheet of vision board categories) */
+Object.assign(WORDS_RAW,{
+school:{big:["*graduate*","straight *A's*"],mid:["the diploma *with my name on it*","I went back *and I finished*","I passed the test *I was scared of*","first one *in my family*","it's not *too late for me*"],sm:["finish my degree","cap and gown","dean's list","get certified","pass the boards","nursing school","study abroad","a full scholarship","night classes","turn it in early"]},
+'self care':{big:["*self care*","*me* time"],mid:["I take care of *me too*","a bath with *the door locked*","in bed with *a good book*","an hour that's *all mine*","I look like *I slept*"],sm:["spa day","a long bath","face mask","get a massage","nails done","go to therapy","candles lit","a nap on purpose","in bed by nine","read before bed"]},
+});
 
 {
 'use strict';
@@ -347,18 +355,26 @@ const STK=[
  ['d-cross','cross doodle','doodles',['xi M50 8C52 34 49 64 51 92','xi M24 34C42 32 60 35 78 33']],
  /* tape and pins */
  ['t-coc','cocoa tape','tape',['tape a'],.26],['t-rose','rose tape','tape',['tape r stripe'],.26],['t-sage','sage tape','tape',['tape s'],.26],['t-gold','gold tape','tape',['tape g dots'],.26],['t-cream','cream tape','tape',['tape e dots2'],.26],['t-dark','dark tape','tape',['tape d'],.26],
- ['pin','push pin','tape',['xi M50 58L44 94','ai M30 46Q50 34 70 46Q72 60 50 62T30 46Z','ai M38 22H62L60 46Q50 52 40 46Z','ri '+cir(50,20,20,12)]],
+ ['pin','gold push pin','tape',['ball gold']],['pinp','pearl push pin','tape',['ball pearl']],['pinr','push pin','tape',['ball acc']],['pind','dark push pin','tape',['ball dark']],
  ['clip','paperclip','tape',['xi M36 30V72Q36 88 50 88T64 72V22Q64 8 53 8T42 22V68Q42 75 49 75T56 68V32']],
  ['bind','binder clip','tape',['xi M40 40Q30 10 42 8Q50 8 48 40','xi M60 40Q70 10 58 8Q50 8 52 40','di M22 40H78L92 86H8Z']],
  ['seal27','wax seal','tape',['ax M50 6C64 2 70 14 80 18C94 24 90 38 94 50C98 64 86 70 82 80C76 94 62 90 50 94C36 98 30 86 20 82C6 76 10 62 6 50C2 36 14 30 18 20C24 6 38 10 50 6Z','xc '+cir(50,50,31),'Tc 27|50|66|46']],
  ['scal','round seal','tape',['gi '+gon(40,i=>[i%2?46:40,i*Math.PI/20]),'xi '+cir(50,50,32),'ax M50 70C34 57 32 44 39 41Q48 38 50 47Q52 38 61 41C68 44 66 57 50 70Z']],
 ].map(([id,n,g,d,ar])=>({id,n,g,d,ar:ar||1})),SM=Object.fromEntries(STK.map(s=>[s.id,s]));
-const pv=d=>{try{return new Path2D(d)}catch(e){return new Path2D()}};STK.forEach(s=>s.d=s.d.map(l=>{const i=l.indexOf(' '),h=l.slice(0,i),d=l.slice(i+1);return h[0]==='T'?{t:d.split('|'),l:h[1]}:h==='tape'?{tape:d}:{f:h[0],l:h[1],p:pv(d),fr:/ZM/.test(d)&&/a(22|26) /.test(d)}}));
+const pv=d=>{try{return new Path2D(d)}catch(e){return new Path2D()}};STK.forEach(s=>s.d=s.d.map(l=>{const i=l.indexOf(' '),h=l.slice(0,i),d=l.slice(i+1);return h[0]==='T'?{t:d.split('|'),l:h[1]}:h==='tape'?{tape:d}:h==='ball'?{ball:d}:{f:h[0],l:h[1],p:pv(d),fr:/ZM/.test(d)&&/a(22|26) /.test(d)}}));
 const stkCols=st=>{const base={a:L.acc,g:L.gold,r:L.c3,s:L.c4,c:L.card,e:L.stage,w:'#ffffff',d:L.deep,i:L.ink};if(!st||st==='all')return base;
   const m={esp:L.deep,coc:L.acc,wht:'#ffffff',pap:L.stage,rose:L.c3,sage:L.c4,gold:L.gold,none:L.ink}[st]||L.acc,lt=st==='wht'||st==='pap';const o={};for(const k of 'agrs')o[k]=lt?m:hexy(m,'#ffffff',.5);return{...o,c:lt?m:'#ffffff',w:'#ffffff',d:lt?L.deep:m,i:lt?L.deep:m,one:m}};
+/* a round push pin, the metal kind, seen from the front and lit from the top left */
+function ball(c,kind,C){const metal=S.look==='mono'||S.look==='ocean'?['#ffffff','#d9dbdc','#9a9ea1','#55595c']:['#fff8e6','#ecd3a0','#bd9152','#6f4c22'],m=C.one||{acc:L.acc,dark:L.deep}[kind],
+  q=m?(m==='#ffffff'?['#ffffff','#f7f3ee','#d8cec3','#a3958a']:[hexy(m,'#ffffff',.82),hexy(m,'#ffffff',.28),m,hexy(m,'#000000',.45)]):kind==='pearl'?['#ffffff','#f7f0e6','#d9cbbb','#a08d7b']:metal;
+  const dot=(x,y,r,fx,fy,fr,st)=>{const g=c.createRadialGradient(fx,fy,fr,x,y,r);st.forEach(([a,b])=>g.addColorStop(a,b));c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  dot(50,50,46,40,36,2,[[0,q[1]],[.62,q[2]],[.9,q[3]],[1,q[2]]]);
+  dot(49,48,36,35,30,1,[[0,q[0]],[.3,q[1]],[.74,q[2]],[1,q[3]]]);
+  dot(36,32,15,35,31,0,[[0,'rgba(255,255,255,.95)'],[.35,'rgba(255,255,255,.5)'],[1,'rgba(255,255,255,0)']])}
 function stkArt(c,s,st){const C=stkCols(st),dd=s.g==='doodles';c.lineJoin=c.lineCap='round';
   for(const o of s.d){
     if(o.tape){const[f,pat]=o.tape.split(' ');washi(c,50,13,96,20,C.one||C[f],pat);continue}
+    if(o.ball){ball(c,o.ball,C);continue}
     if(o.t){const[t,x,y,z]=o.t;c.font=`italic 400 ${z}px "Instrument Serif",Georgia,serif`;c.textAlign='center';c.textBaseline='alphabetic';c.fillStyle=C[o.l]||C.i;c.fillText(t,+x,+y);continue}
     if(o.f!=='x'){c.save();if(o.l!=='x'&&!dd)c.translate(1.5,1.5);c.fillStyle=dd&&o.f==='i'?(C.one||C.i):C[o.f];c.fill(o.p,o.fr?'evenodd':'nonzero');c.restore()}
     if(o.l!=='x'){c.strokeStyle=dd?(C.one||C.i):C[o.l];c.lineWidth=dd?(s.ar<.2?3.4:s.ar<.6?4.2:5.4):s.id==='clip'?4.4:2.7;c.stroke(o.p)}}}
@@ -447,7 +463,7 @@ function drawBox(c,p,b,k,sh){const w=p.w,h=p.h,x=-w/2,y=-h/2,B=p.box,seed=hash(p
 /* what holds a piece up: tape, a pin or a clip on its top edge */
 function drawTop(c,p,k){const w=p.w,h=p.h,R=rng(hash(p.id)),t=Math.min(w*.46,h*.9,120);c.save();
   if(p.top==='tape'){c.translate((R()-.5)*w*.16,-h/2);c.rotate((R()-.5)*.16);c.shadowColor='rgba(30,20,15,.16)';c.shadowBlur=3*k;c.shadowOffsetY=1*k;washi(c,0,0,t,t*.3,[L.gold,L.c4,L.c3][Math.floor(R()*3)],['','stripe','dots'][Math.floor(R()*3)])}
-  else if(p.top==='pin'){const q=Math.min(w,h)*.26;c.translate(0,-h/2+q*.1);drawStk(c,{s:'pin',w:q,h:q,st:'all',cut:0},k)}
+  else if(p.top==='pin'){const q=Math.max(Math.min(w,h,170)*.2,Math.min(26,w*.3));c.translate((R()-.5)*w*.06,-h/2+q*(p.k==='word'?.04:.38));drawStk(c,{s:p.pin||'pin',w:q,h:q,st:'all',cut:0},k)}
   else if(p.top==='clip'){const q=Math.min(w,h)*.34;c.translate(w*.28,-h/2+q*.08);drawStk(c,{s:'clip',w:q,h:q,st:'all',cut:0},k)}
   c.restore()}
 /* ready made ones she can tap */
@@ -459,16 +475,19 @@ const SAY=[['booked it',{box:'ring',st:'coc',ic:'plane'}],['finally',{box:'burst
 const bxSize=(o,u)=>{const b=BOX[o.box||'']||{},w=u*({label:.3,washi:.3,remind:.36,search:.36,ribbon:.36,ticket:.28,ink:.22,pill:.24,bubble:.26,ring:.2,lined:.22}[o.box]||.19);return{w,h:w*(b.ar||.6)}};
 const isDeco=p=>p.k==='stk'||(p.k==='word'&&p.box!=null&&!(p.txt||'').trim());
 /* stickers go back on top after the pieces get moved around */
-function layDeco(out,deco,z,R){const put=[],top=new Set();deco.forEach(p=>{const q={...p},m=Math.min(1,z.w*.36/q.w,z.h*.36/q.h);q.w*=m;q.h*=m;const ph=out.filter(o=>o.k==='photo'),on=/^t-/.test(p.s)||p.s==='pin'||p.s==='clip';
-    if(on&&ph.length){const l=ph.filter(o=>!top.has(o.id)),t=l[Math.floor(R()*l.length)]||ph[0];top.add(t.id);q.x=t.x;q.y=t.y-t.h/2+(/^t-/.test(p.s)?0:q.h*.3);if(/^t-/.test(p.s))q.r=+((R()-.5)*8).toFixed(1)}
+function layDeco(out,deco,z,R){const put=[],top=new Set();deco.forEach(p=>{const q={...p},m=Math.min(1,z.w*.36/q.w,z.h*.36/q.h);q.w*=m;q.h*=m;const ph=out.filter(o=>o.k==='photo'),on=/^t-/.test(p.s)||/^pin/.test(p.s)||p.s==='clip';
+    if(on&&ph.length){const l=ph.filter(o=>!top.has(o.id)),t=l[Math.floor(R()*l.length)]||ph[0];top.add(t.id);q.x=t.x;q.y=t.y-t.h/2+(/^t-/.test(p.s)?0:q.h*.3);if(/^pin/.test(p.s))q.r=0;if(/^t-/.test(p.s))q.r=+((R()-.5)*8).toFixed(1)}
     else{let best=null;for(let i=0;i<40;i++){const t=ph[Math.floor(R()*ph.length)],x=t?t.x+(t.w/2-q.w*.34)*(R()<.5?-1:1):z.w*(.15+.7*R()),y=t?t.y+(t.h/2-q.h*.34)*(R()<.75?1:-1):z.h*(.15+.7*R()),near=put.length?Math.min(...put.map(o=>Math.hypot(o.x-x,o.y-y))):900,
         bad=out.filter(o=>o.k!=='photo').reduce((n,o)=>n+Math.max(0,Math.min(x+q.w/2,o.x+o.w/2)-Math.max(x-q.w/2,o.x-o.w/2))*Math.max(0,Math.min(y+q.h/2,o.y+o.h/2)-Math.max(y-q.h/2,o.y-o.h/2)),0)/(q.w*q.h),sc=Math.min(near,z.w*.35)/z.w*2-bad*2.5+R()*.1;if(!best||sc>best.sc)best={x,y,sc}}q.x=best.x;q.y=best.y}
     q.x=Math.max(q.w*.55,Math.min(z.w-q.w*.55,q.x));q.y=Math.max(q.h*.55,Math.min(z.h-q.h*.55,q.y));put.push(q)});return[...out,...put]}
-const ASTK={'dream big':['star','cup'],career:['lap','cup'],money:['cash','key'],travel:['plane','pass','case'],'my body':['shoe','weight'],love:['hrt','ring'],confidence:['star','shade'],'learn and make':['book','cap'],'dream home':['house','key'],rest:['candle','bath','moon'],'friends and fun':['glass','disco'],faith:['cross'],'my kids':['teddy','van'],'me again':['mug','bow']};
+const ASTK={'dream big':['star','cup'],career:['lap','cup'],money:['cash','key'],travel:['plane','pass','case'],'my body':['shoe','weight'],love:['hrt','ring'],confidence:['star','shade'],'learn and make':['book','cap'],'dream home':['house','key'],rest:['candle','bath','moon'],'friends and fun':['glass','disco'],faith:['cross'],school:['cap','book'],'self care':['bath','candle'],'my kids':['teddy','van'],'me again':['mug','bow']};
+/* paper things a pin would really hold */
+const pinny=p=>!p.lab&&!isDeco(p)&&(p.k!=='word'||(p.st!=='none'&&!/^(label|washi|pill|ring|ink|search|remind|bubble|ribbon|burst|heart|star|half)$/.test(p.box||'')&&p.h/p.w>.3));
 /* dress up a board we made: a few special boxes, some tape, a few stickers */
 function dress(out,size,seed,areas,z=SIZES[size]){const R=rng(seed+77),u=Math.sqrt(z.w*z.h),wd=mix(out.filter(p=>p.k==='word'&&p.txt!=='2027'&&!p.box&&p.h/p.w>.3&&p.h/p.w<1.1),R),ph=mix(out.filter(p=>p.k==='photo'),R);
   const n=Math.max(2,Math.round(out.length*.13));['torn','plaque','lined','ticket','lace','note'].slice(0,n+1).forEach((b,i)=>{const p=wd[i];if(!p)return;if(b==='ticket'&&p.h/p.w>.62)return;p.box=b;if(b==='lined'||b==='torn'){p.st=b==='lined'?'wht':p.st}});
-  ph.slice(0,Math.max(2,Math.round(ph.length*.22))).forEach((p,i)=>p.top=i%3===2?'pin':'tape');
+  ph.slice(0,Math.max(3,Math.round(ph.length*.45))).forEach((p,i)=>p.top=i%3===2?'tape':'pin');
+  let np=0;wd.forEach(p=>{if(np<3&&['torn','lined','note','',undefined].includes(p.box)&&pinny(p)){p.top='pin';np++}});
   const ids=[...new Set(mix(areas,R).flatMap(a=>(ASTK[a]||[]).slice(0,1)))].slice(0,3);['plane','mug','hrt'].forEach(s=>{if(ids.length<3&&!ids.includes(s))ids.push(s)});ids.push('bow');
   return layDeco(out,ids.slice(0,size==='desk'||size==='wide'?4:3).map(s=>({k:'stk',s,st:'all',id:uid(),w:u*.1,h:u*.1*SM[s].ar,r:+((R()-.5)*22).toFixed(1)})),z,R)}
 
@@ -648,8 +667,8 @@ function closeSheet(){const s=$('#sheet');if(s.hidden)return;s.hidden=true;$('#s
 let picCat='all',wordCat='travel',swapId=null;
 const catOrder=()=>[...A].sort((a,b)=>S.areas.includes(b.k)-S.areas.includes(a.k));
 function picSheet(){const b=board(),on=new Set(b.p.map(p=>p.src)),mine=Object.keys(PH),c=$('#sheet .scr'),sx=c?c.scrollLeft:0;
-  const list=picCat==='mine'?[]:picCat==='all'?[...Array(173).keys()]:A.find(a=>a.k===picCat).p;
-  const k=sheet('pics',swapId?'Swap this <em>picture</em>':'Pick your <em>pictures</em>',`<div class="scr">${[['all','Everything'],...(mine.length?[['mine','My photos']]:[]),...catOrder().map(a=>[a.k,a.k[0].toUpperCase()+a.k.slice(1)])].map(([v,n])=>`<button class="chip" data-act="pcat" data-k="${v}" aria-pressed="${picCat===v}">${n}</button>`).join('')}</div><div class="pg"><button class="mine" data-act="mypic">Add my own photo<small>or paste one you copied</small></button>${(picCat==='mine'||picCat==='all'?mine:[]).map(id=>`<button data-act="padd" data-s="u:${id}" class="${on.has('u:'+id)?'on':''}" aria-label="my photo"><img src="${PH[id].url}" alt="">${picCat==='mine'?`<span class="rm" data-act="phdel" data-id="${id}" role="button" aria-label="delete this photo">×</span>`:''}</button>`).join('')}${list.map(i=>{const s=pad(i);return`<button data-act="padd" data-s="${s}" class="${on.has(s)?'on':''}" aria-label="picture ${i+1}"><img ${thumb(s)?`src="${thumb(s)}"`:''} alt="" loading="lazy"></button>`}).join('')}</div>`,true);
+  const list=picCat==='mine'?[]:picCat==='all'?[...Array(184).keys()]:A.find(a=>a.k===picCat).p;
+  const k=sheet('pics',swapId?'Swap this <em>picture</em>':'Pick your <em>pictures</em>',`<div class="scr">${[['all','Everything'],...(mine.length?[['mine','My photos']]:[]),...catOrder().map(a=>[a.k,lab(a)[0].toUpperCase()+lab(a).slice(1)])].map(([v,n])=>`<button class="chip" data-act="pcat" data-k="${v}" aria-pressed="${picCat===v}">${n}</button>`).join('')}</div><div class="pg"><button class="mine" data-act="mypic">Add my own photo<small>or paste one you copied</small></button>${(picCat==='mine'||picCat==='all'?mine:[]).map(id=>`<button data-act="padd" data-s="u:${id}" class="${on.has('u:'+id)?'on':''}" aria-label="my photo"><img src="${PH[id].url}" alt="">${picCat==='mine'?`<span class="rm" data-act="phdel" data-id="${id}" role="button" aria-label="delete this photo">×</span>`:''}</button>`).join('')}${list.map(i=>{const s=pad(i);return`<button data-act="padd" data-s="${s}" class="${on.has(s)?'on':''}" aria-label="picture ${i+1}"><img ${thumb(s)?`src="${thumb(s)}"`:''} alt="" loading="lazy"></button>`}).join('')}</div>`,true);
   if($('#sheet .scr'))$('#sheet .scr').scrollLeft=sx;return k}
 const WC=[['aff','Affirmations'],['yr','Word of the year'],['extra','2027, checks and slips']];
 function wordSheet(){const c=$('#sheet .scr'),sx=c?c.scrollLeft:0;let g='';
@@ -657,11 +676,11 @@ function wordSheet(){const c=$('#sheet .scr'),sx=c?c.scrollLeft:0;let g='';
   if(wordCat==='aff')g=[...new Set([...S.fav,...S.own,...AFF_ME,...Object.values(AFFG).flat(),...AFF_MOM])].map((t,i)=>bt(t,i)).join('');else if(wordCat==='yr')g=[...new Set([...(S.word?[S.word]:[]),...YEARALL])].map((t,i)=>bt(t,i,{k:'woy'})).join('');
   else if(wordCat==='extra')g=['2027','this is *my year*','*twenty* twenty-seven','bucket list','by december','this summer','my year','new me'].map((t,i)=>bt(t,i)).join('')+['my year','dream big','watch this'].map((t,i)=>bt(t,i,{f:4,st:'none',l:`<span class="cutl">${[...t].map(x=>x===' '?' ':`<i>${x}</i>`).join('')}</span>`})).join('')+[['the trip','2,000','two thousand'],['the house','20,000','twenty thousand'],['something fun','500','five hundred'],['the emergency fund','1,000','one thousand']].map(([t,a,w])=>bt(t,3,{k:'check',amt:a,wr:w,l:'A check for '+money(+a.replace(',',''))+' for '+t})).join('')+SLIPS.map(t=>bt(t,3,{k:'slip',l:'Permission slip: <em>'+esc(t)+'</em>'})).join('')+MON.map((m,i)=>bt(m.toLowerCase(),i)).join('');
   else{const w=words(A.find(a=>a.k===wordCat));g=[...w.big,...w.mid,...w.sm].map((t,i)=>bt(t,i)).join('')}
-  sheet('words','Pick your <em>words</em>',`<form class="add" data-form="ownword"><input type="text" name="t" maxlength="90" placeholder="Write your own" aria-label="write your own words" autocomplete="off"><button class="btn">Add</button></form><div class="scr">${[...catOrder().map(a=>[a.k,a.k[0].toUpperCase()+a.k.slice(1)]),...WC].map(([v,n])=>`<button class="chip" data-act="wcat" data-k="${v}" aria-pressed="${wordCat===v}">${n}</button>`).join('')}</div><div class="wg">${g}</div>`,true);
+  sheet('words','Pick your <em>words</em>',`<form class="add" data-form="ownword"><input type="text" name="t" maxlength="90" placeholder="Write your own" aria-label="write your own words" autocomplete="off"><button class="btn">Add</button></form><div class="scr">${[...catOrder().map(a=>[a.k,lab(a)[0].toUpperCase()+lab(a).slice(1)]),...WC].map(([v,n])=>`<button class="chip" data-act="wcat" data-k="${v}" aria-pressed="${wordCat===v}">${n}</button>`).join('')}</div><div class="wg">${g}</div>`,true);
   if($('#sheet .scr'))$('#sheet .scr').scrollLeft=sx}
 const sizePick=(cur,a)=>`<div class="sizes">${Object.entries(SIZES).map(([k,z])=>`<button class="size" data-act="${a}" data-k="${k}" aria-pressed="${cur===k}"><i style="width:${z.ico[0]}px;height:${z.ico[1]}px"></i><span>${z.n}<br><small>${z.d}</small></span></button>`).join('')}</div>`;
 let wz={areas:[],size:'phone'};
-const wizSheet=()=>sheet('wiz','What do you want <em>more of?</em>',`<p class="mut">Pick as many as you want.</p><div class="chips">${A.map(a=>`<button class="chip" data-act="wza" data-k="${a.k}" aria-pressed="${wz.areas.includes(a.k)}">${a.k}</button>`).join('')}</div><h3 style="margin-top:22px">What size?</h3>${sizePick(wz.size,'wzs')}`,false,`<button class="btn" data-act="wzgo">Make my board</button><button class="btn g" data-act="blank">Blank one</button>`);
+const wizSheet=()=>sheet('wiz','What do you want <em>more of?</em>',`<p class="mut">Pick as many as you want.</p><div class="chips">${A.map(a=>`<button class="chip" data-act="wza" data-k="${a.k}" aria-pressed="${wz.areas.includes(a.k)}">${lab(a)}</button>`).join('')}</div><h3 style="margin-top:22px">What size?</h3>${sizePick(wz.size,'wzs')}`,false,`<button class="btn" data-act="wzgo">Make my board</button><button class="btn g" data-act="blank">Blank one</button>`);
 const opt=(a,i,t,d,x='')=>`<button class="opt" data-act="${a}" ${x}>${IC[i]}<span><b>${t}</b><small>${d}</small></span></button>`;
 let stkCat='all',boxCat='box';
 const pvs=()=>$$('#sheet canvas[data-pv]').forEach(c=>{const q=JSON.parse(c.dataset.pv),f=()=>{if(!c.isConnected)return;const d=Math.min(devicePixelRatio||1,2),W=c.clientWidth||84,H=c.clientHeight||72;c.width=W*d;c.height=H*d;const x=c.getContext('2d');x.scale(d,d);const m=Math.min((W-16)/q.w,(H-16)/q.h);x.translate(W/2,H/2);x.scale(m,m);drawP(x,{...q,x:0,y:0,r:0},{bg:'cream'},m*d)};paints.push(f);f()});
@@ -728,7 +747,7 @@ const ACT={
   wadd(e){const d=e.dataset;addP({k:d.k,txt:d.t.replace(/’/g,"'"),st:d.st,f:+d.f,...(d.k==='check'?{amt:d.amt,wr:d.wr}:{})});sel=null;changed();toast('Added to your board')},
   stks(){sel=null;tools();repaint();stkSheet()},scat(e){stkCat=e.dataset.k;stkSheet()},boxes(){sel=null;tools();repaint();boxSheet()},bcat(e){boxCat=e.dataset.k;boxSheet()},
   drop(o){const b=needBoard(),z=SIZES[b.size],wide=innerWidth>=900;const t=topOf(b),cl=b.p.filter(p=>p.k==='stk'||p.box);let at;for(let i=0;i<14;i++){const x=z.w*(.18+.64*Math.random()),y=t+(z.h-t)*(.2+.5*Math.random()),d=Math.min(z.w,...cl.map(p=>Math.hypot(p.x-x,p.y-y)));if(!at||d>at.d)at={x,y,d}}addP({...o,x:at.x,y:at.y});if(!wide)closeSheet()},
-  sadd(e){const s=SM[e.dataset.k],z=SIZES[needBoard().size],u=Math.sqrt(z.w*z.h),w=u*(s.g==='doodles'?(s.ar<.6?.22:.13):/^t-/.test(s.id)?.2:s.g==='tape'?.09:.14);ACT.drop({k:'stk',s:s.id,st:s.g==='doodles'?'coc':'all',w,h:w*s.ar,r:s.ar<.2?0:+((Math.random()-.5)*14).toFixed(1)})},
+  sadd(e){const s=SM[e.dataset.k],z=SIZES[needBoard().size],u=Math.sqrt(z.w*z.h),w=u*(/^pin/.test(s.id)?.045:s.g==='doodles'?(s.ar<.6?.22:.13):/^t-/.test(s.id)?.2:s.g==='tape'?.09:.14);ACT.drop({k:'stk',s:s.id,st:s.g==='doodles'?'coc':'all',w,h:w*s.ar,r:s.ar<.2||/^pin/.test(s.id)?0:+((Math.random()-.5)*14).toFixed(1)})},
   sayadd(e){const[t,o]=SAY[+e.dataset.i],z=SIZES[needBoard().size];ACT.drop({k:'word',txt:t.replace(/’/g,"'"),f:0,...o,...bxSize(o,Math.sqrt(z.w*z.h)),r:+((Math.random()-.5)*8).toFixed(1)})},
   badd(e){const k=e.dataset.k,b=BOX[k],z=SIZES[needBoard().size],s=bxSize({box:k},Math.sqrt(z.w*z.h));ACT.drop({k:'word',box:k,txt:b.sh?'':'your *words*',st:b.st||'esp',f:b.f||0,...s,r:0});if(!b.sh)editSheet()},
   pbox(e){push();const p=P(),k=e.dataset.k,b=BOX[k];p.box=k;if(b.fix){const a=Math.sqrt(p.w*p.h);p.w=a;p.h=a*(b.ar||1)}else if(b.ar){const a=p.w*p.h,r=b.ar;p.w=Math.sqrt(a/r);p.h=p.w*r}changed();lookSheet()},
@@ -911,7 +930,8 @@ Object.assign(ACT,{
   aopen(e){const t=e.dataset.t;sheet('aff','<em>'+esc(plain(t))+'</em>',opt('affp','board','Put it on my board','',`data-t="${esc(t)}"`)+opt('affw','phone','Make it my wallpaper','',`data-t="${esc(t)}"`)+(S.own.includes(t)?opt('ownx','del','Delete it','',`data-t="${esc(t)}"`):''))},
   affp(e){needBoard();addP({k:'word',txt:e.dataset.t,st:'esp',f:0});sel=null;save();closeSheet();toast('It’s on your board')},affw(e){phoneWith(e.dataset.t,'','')},ownx(e){const t=e.dataset.t;S.own=S.own.filter(x=>x!==t);S.fav=S.fav.filter(x=>x!==t);save();closeSheet();render()},
   hab(e){const h=S.habits[e.dataset.j],k=e.dataset.k;if(h.d[k])delete h.d[k];else h.d[k]=1;save();render()},habx(e){if(!sure('hb'+e.dataset.j,e,'sure?'))return;S.habits.splice(e.dataset.j,1);save();render()},habw(e){habW=Math.min(0,habW+ +e.dataset.n);render()},
-  lays(){sheet('lay','Change the <em>layout</em>',LAYS.map(([k,n,d,i])=>`<button class="opt" data-act="lay" data-k="${k}">${I(i)}<span><b>${n}</b><small>${d}</small></span></button>`).join(''))},
+  lays(){sheet('lay','Change the <em>layout</em>',LAYS.map(([k,n,d,i])=>`<button class="opt" data-act="lay" data-k="${k}">${I(i)}<span><b>${n}</b><small>${d}</small></span></button>`).join('')+`<h3>Hold everything up with</h3><div class="chips">${[['pin','Push pins'],['tape','Tape'],['mix','Some of both'],['','Nothing']].map(([k,n])=>`<button class="chip" data-act="holdall" data-k="${k}">${n}</button>`).join('')}</div>`)},
+  holdall(e){const b=board(),k=e.dataset.k;if(!b.p.length)return toast('Add some pictures first');push();let i=0;b.p.forEach(p=>{if(isDeco(p)||p.lab)return;if(!k)p.top='';else if(pinny(p))p.top=k==='mix'?['pin','','tape','pin','tape',''][i++%6]:k});sel=null;changed();if(innerWidth<900)closeSheet()},
   lay(e){const b=board();if(!b.p.length)return toast('Add some pictures first');push();b.p=layout(b,e.dataset.k,Math.floor(Math.random()*99999));sel=null;changed();if(innerWidth<900)closeSheet()},
   clk(e){const b=board();push();b.clk=e.dataset.k?1:0;if(b.p.length)b.p=relay(b.p,b.size,7,topOf(b));sel=null;changed();ACT.sizesh()},
   bpat(e){board().pat=e.dataset.k;changed();ACT.bgs()},bpic(e){const b=board();b.bgp=e.dataset.k||'';changed();ACT.bgs()},
