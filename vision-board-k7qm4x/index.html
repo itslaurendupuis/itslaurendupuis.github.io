@@ -126,6 +126,8 @@ body{padding-left:212px}.nav{top:0;right:auto;width:212px;flex-direction:column;
 @media(max-width:380px){.rate{grid-template-columns:104px 1fr 30px}.tile .n{font-size:34px}}
 @media(prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}@keyframes up{from{transform:translateY(24px);opacity:0}}@media(min-width:900px){@keyframes up{from{transform:translateX(24px);opacity:0}}}}
 
+/* on a phone the board page is pinned between the top of the screen and the bottom menu, so Safari's address bar can come and go without covering the tools */
+@media screen and (max-width:899px){body.ed .main{position:fixed;top:0;left:0;right:0;bottom:var(--navh,calc(64px + var(--sab)));margin:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior:none}}
 @media(max-width:899px){body.ed.sh .scrim{background:transparent}body.ed.sh .sheet.half{height:54vh}}
 .lks .lk{align-content:start;justify-content:stretch}.lks{align-items:stretch}.lk{display:grid;grid-template-rows:auto 1fr}
 
@@ -670,7 +672,7 @@ function tools(){const t=$('#tools');if(!t)return;const p=P();if(p&&p.k==='photo
   t.classList.toggle('mid',true)}
 function editor(){
   document.body.classList.add('ed');const cvs=$('#cv'),st=$('#stage'),b=board(),z=SIZES[b.size];E={};if(sel&&!P())sel=null;
-  const size=()=>{const nav=innerWidth>=900?0:$('#nav').offsetHeight,top=$('#app').getBoundingClientRect().top+scrollY,under=sh&&innerWidth<900&&!$('#sheet').hidden?$('#sheet').offsetHeight-72-nav:0,h=Math.max(under?150:260,innerHeight-52-72-nav-under-(parseFloat(getComputedStyle($('#app')).paddingTop)||0)-Math.max(0,top)),w=st.clientWidth;st.style.height=h+'px';E.k=Math.min((w-24)/z.w,(h-24)/z.h);const d=Math.min(devicePixelRatio||1,2.5);cvs.width=z.w*E.k*d;cvs.height=z.h*E.k*d;cvs.style.width=z.w*E.k+'px';cvs.style.height=z.h*E.k+'px';E.d=d;draw()};
+  const size=()=>{if(!st.isConnected)return;const ph=innerWidth<900,app=$('#app'),nav=ph?$('#nav').offsetHeight:0,under=sh&&ph&&!$('#sheet').hidden?$('#sheet').offsetHeight-72-nav:0,h=Math.max(under?150:100,(ph?app.clientHeight:innerHeight)-52-72-under-(parseFloat(getComputedStyle(app).paddingTop)||0)),w=st.clientWidth;st.style.height=h+'px';E.k=Math.min((w-24)/z.w,(h-24)/z.h);const d=Math.min(devicePixelRatio||1,2.5);cvs.width=z.w*E.k*d;cvs.height=z.h*E.k*d;cvs.style.width=z.w*E.k+'px';cvs.style.height=z.h*E.k+'px';E.d=d;draw()};
   const str=p=>p.k==='word'&&!(BOX[p.box]||{}).fix||p.k==='stk'&&SM[p.s]&&SM[p.s].ar<.6&&SM[p.s].g==='doodles',sides=p=>str(p)||(p.k==='photo'&&!['round','heart','scal','flower'].includes(p.s))?[p.h*E.k>52,p.w*E.k>52&&p.k!=='stk']:[false,false];
   const draw=()=>{if(!cvs.isConnected)return;const c=cvs.getContext('2d'),k=E.k*E.d;c.setTransform(1,0,0,1,0,0);drawB(c,b,k,true);const gz=SIZES[b.size];if(E.gx||E.gy){c.save();c.scale(k,k);c.strokeStyle=L.acc;c.lineWidth=1.5/E.k;c.setLineDash([7/E.k,5/E.k]);c.beginPath();if(E.gx){c.moveTo(gz.w/2,0);c.lineTo(gz.w/2,gz.h)}if(E.gy){c.moveTo(0,gz.h/2);c.lineTo(gz.w,gz.h/2)}c.stroke();c.restore()}const p=P();if(p){c.save();c.scale(k,k);c.translate(p.x,p.y);c.rotate((p.r||0)*Math.PI/180);const u=1/E.k;c.strokeStyle='#fff';c.lineWidth=4*u;c.strokeRect(-p.w/2,-p.h/2,p.w,p.h);c.strokeStyle=L.acc;c.lineWidth=2*u;c.strokeRect(-p.w/2,-p.h/2,p.w,p.h);c.fillStyle=L.acc;c.strokeStyle='#fff';c.lineWidth=2.5*u;c.beginPath();c.arc(p.w/2,p.h/2,13*u,0,7);c.fill();c.stroke();c.beginPath();const q=5*u,X=p.w/2,Y=p.h/2;c.lineWidth=2*u;c.moveTo(X-q,Y-q);c.lineTo(X+q,Y+q);c.moveTo(X+q,Y);c.lineTo(X+q,Y+q);c.lineTo(X,Y+q);c.moveTo(X-q,Y);c.lineTo(X-q,Y-q);c.lineTo(X,Y-q);c.stroke();const [sw,sd]=sides(p),nub=(a,b,w,h)=>{c.beginPath();c.roundRect?c.roundRect(a-w/2,b-h/2,w,h,4*u):c.rect(a-w/2,b-h/2,w,h);c.fillStyle='#fff';c.fill();c.strokeStyle=L.acc;c.lineWidth=2*u;c.stroke()};if(sw)nub(p.w/2,0,9*u,24*u);if(sd)nub(0,p.h/2,24*u,9*u);c.restore()}};
   E.draw=draw;E.size=size;paints.push(draw);size();tools();btns();E.ro=new ResizeObserver(()=>size());E.ro.observe(st.parentElement);
@@ -845,7 +847,9 @@ document.addEventListener('input',ev=>{const e=ev.target;
 document.addEventListener('change',ev=>{const n=ev.target.dataset&&ev.target.dataset.rate;if(n&&!S.wheel.start[n]){S.wheel.start[n]=+ev.target.value;save()}});
 $('#pfile').addEventListener('change',e=>{const t=e.target,f=[...t.files];if(f.length)addFiles(f).finally(()=>t.value='')});
 $('#bfile').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(j.app!==KEY)throw 0;S=Object.assign(fresh(),j.S);for(const id in j.ph||{})phPut(id,await (await fetch(j.ph[id])).blob());saveNow();render();toast('Your backup is open')}catch(x){toast('That file isn’t a backup from this app')}});
-addEventListener('resize',()=>{if(route()!=='board')repaint()});addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#full').hidden)act('fullx');else if(sh)act('close')}});
+addEventListener('resize',()=>{if(route()!=='board')repaint();else if(E&&E.size)E.size()});
+/* the tools on the board page sit right on top of the bottom menu, however tall the menu is */
+new ResizeObserver(()=>document.documentElement.style.setProperty('--navh',$('#nav').offsetHeight+'px')).observe($('#nav'),{box:'border-box'});addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('#full').hidden)act('fullx');else if(sh)act('close')}});
 /* ---------- MORE (2026-12-10): word of the year, affirmations, things I got done, habits, look back, layouts, picture tools, play ----------
    build.py drops this into app.js where the MORE marker is, right before the first render. */
 const ic=(n,s=20)=>IC[n].replace('<svg',`<svg width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"`);
