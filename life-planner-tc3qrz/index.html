@@ -393,6 +393,9 @@ button.hlb::after{content:"";position:absolute;inset:0}
 }
 /* phone: habit names keep their room, the week of dots drops to its own line (2026-12-06) */
 @media(max-width:560px){.hrow{flex-wrap:wrap;padding:8px 0;row-gap:4px}.hrow span{flex:1 1 50%;min-width:0}.hrow .dots{flex:0 0 100%;padding-left:40px}}
+/* v4 calendar buttons */
+.calrow{margin-top:18px;padding-top:14px;border-top:1px solid var(--line)}.calrow .lab2{margin:0;font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700;color:var(--mut)}.calrow .fb{margin:10px 0 6px}
+.tev .cb{flex:none;width:30px;height:30px;display:flex;align-items:center;justify-content:center;color:var(--cocoa);border-radius:6px}.tev .cb:hover{background:var(--latte)}
 
 </style>
 </head>
@@ -640,6 +643,25 @@ function nowMin(){var n=new Date();return n.getHours()*60+n.getMinutes()}
 function dayLeft(){var now=nowMin(),w=hm(S.wake),b=hm(S.bed);if(b<=w)b+=1440;if(now<w&&now+1440<b)now+=1440;
   return {p:Math.max(0,Math.min(1,(now-w)/(b-w))),left:Math.max(0,b-Math.max(now,w)),before:now<w,over:now>=b}}
 function tmKey(t){if(!t.f)return '';for(var i=0;i<t.f.length;i++)if(t.f[i][2]==='tm')return t.f[i][0];return ''}
+/* calendar: one event = {t,d,time,end,rep,note} */
+var CAL=null;
+function calFromForm(t){var v={};t.f.forEach(function(fd){var x=el('r-'+fd[0]);if(x)v[fd[0]]=fd[2]==='c'?x.checked:x.value.trim()});
+  var d=v[t.cal||'d'];if(!d)return null;var nm=v[mainK(t)]||'',ev={t:nm,d:d,time:v[tmKey(t)]||'',end:'',rep:''};
+  if(t.yearly){d=TD.slice(0,4)+d.slice(4);if(d<TD)d=(+TD.slice(0,4)+1)+d.slice(4);ev.d=d;ev.rep='YEARLY';ev.t=(nm||'Someone')+'\'s birthday'}
+  else{if(t.roll)ev.rep='MONTHLY';var one=t.one||'';ev.t=(nm||one||t.t)+(one&&nm&&nm.toLowerCase().indexOf(one)<0?' ('+one+')':'')}
+  if(v.back&&v.back>=ev.d&&!ev.time)ev.end=add(v.back,1);
+  ev.note=t.f.filter(function(fd){return fd[0]!==mainK(t)&&fd[0]!==(t.cal||'d')&&fd[2]!=='tm'&&fd[2]!=='c'&&v[fd[0]]}).map(function(fd){return fd[1]+': '+(fd[2]==='$'?money(num(v[fd[0]])):fd[2]==='d'?fmt(v[fd[0]],'short'):v[fd[0]])}).join('\n');
+  return ev}
+function cstamp(d,time){return d.replace(/-/g,'')+(time?'T'+time.replace(':','').slice(0,4)+'00':'')}
+function cend(ev){if(!ev.time)return ev.end||add(ev.d,1);var x=parse(ev.d),m=hm(ev.time)+60;x.setMinutes(m);return iso(x)+'|'+('0'+x.getHours()).slice(-2)+':'+('0'+x.getMinutes()).slice(-2)}
+function gcalUrl(ev){var e=cend(ev),p=e.split('|'),tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(x){}
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(ev.t)+'&dates='+cstamp(ev.d,ev.time)+'/'+cstamp(p[0],p[1]||'')+(ev.note?'&details='+encodeURIComponent(ev.note):'')+(ev.rep?'&recur='+encodeURIComponent('RRULE:FREQ='+ev.rep):'')+(ev.time&&tz?'&ctz='+encodeURIComponent(tz):'')}
+function icsText(ev){function q(s){return String(s).replace(/\\/g,'\\\\').replace(/;/g,'\;').replace(/,/g,'\\,').replace(/\r?\n/g,'\\n')}
+  var e=cend(ev),p=e.split('|'),now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',dt=ev.time?'':';VALUE=DATE';
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//ADHD Life Planner//EN','CALSCALE:GREGORIAN','BEGIN:VEVENT','UID:'+uid()+'@life-planner','DTSTAMP:'+now,'DTSTART'+dt+':'+cstamp(ev.d,ev.time),'DTEND'+dt+':'+cstamp(p[0],p[1]||''),'SUMMARY:'+q(ev.t)].concat(ev.note?['DESCRIPTION:'+q(ev.note)]:[]).concat(ev.rep?['RRULE:FREQ='+ev.rep]:[]).concat(['END:VEVENT','END:VCALENDAR']).join('\r\n')+'\r\n'}
+function calGoogle(ev){var w=window.open(gcalUrl(ev),'_blank','noopener');if(!w)location.href=gcalUrl(ev)}
+function calFile(ev){var a=document.createElement('a');a.href='data:text/calendar;charset=utf-8,'+encodeURIComponent(icsText(ev));a.download=(ev.t.replace(/[^\w\- ]+/g,'').trim()||'plan')+'.ics';document.body.appendChild(a);a.click();setTimeout(function(){a.remove()},500);toast('Open the file to add it to your calendar.')}
+function calBtns(rep){return '<div class="calrow"><p class="lab2">Put it on my calendar</p><div class="fb"><button type="button" class="btn sm ghost" data-act="gcal">Google Calendar</button><button type="button" class="btn sm ghost" data-act="ical">Apple, Outlook or other</button></div><p class="hint">Opens your calendar with this filled in. Tap save there too.'+(rep?' '+rep:'')+'</p></div>'}
 function dayItems(d){var out=S.events.filter(function(e){return e.d===d}).map(function(e){return {t:e.t,time:e.time||'',id:e.id}});
   coming(0).forEach(function(c){if(c.go==='tool'&&c.d===d)out.push({t:c.t,time:c.time||'',k:c.k,amt:c.amt,tool:c.id})});
   out.sort(function(a,b){var x=a.time||'99',y=b.time||'99';return x<y?-1:x>y?1:0});return out}
@@ -722,7 +744,7 @@ function weekStrip(){var w=wk0(TD),dated={},h='<div class="wk" role="group" aria
   return h+'</div>'}
 function timeline(d){var it=dayItems(d),any=it.filter(function(x){return !x.time}),tm=it.filter(function(x){return x.time}),w=Math.floor(hm(S.wake)/60),b=Math.ceil(hm(S.bed)/60),now=nowMin(),nh=Math.floor(now/60),h='';
   if(b<=w)b=24;tm.forEach(function(x){var q=Math.floor(hm(x.time)/60);if(q<w)w=q;if(q>=b)b=q+1});
-  function chip(e){return e.tool?'<button type="button" class="tev lk" data-act="go" data-v="tool" data-id="'+e.tool+'">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><i>'+esc(e.k)+(e.amt?' &middot; '+money(num(e.amt)):'')+'</i></button>':'<div class="tev">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><button type="button" class="x" data-act="edel" data-id="'+e.id+'" aria-label="remove '+esc(e.t)+'">&times;</button></div>'}
+  function chip(e){return e.tool?'<button type="button" class="tev lk" data-act="go" data-v="tool" data-id="'+e.tool+'">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><i>'+esc(e.k)+(e.amt?' &middot; '+money(num(e.amt)):'')+'</i></button>':'<div class="tev">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><button type="button" class="cb" data-act="ecal" data-id="'+e.id+'" aria-label="put '+esc(e.t)+' on my calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button><button type="button" class="x" data-act="edel" data-id="'+e.id+'" aria-label="remove '+esc(e.t)+'">&times;</button></div>'}
   if(any.length)h+='<div class="anyt"><span class="hlb">any time</span><div class="hs">'+any.map(chip).join('')+'</div></div>';
   h+='<div class="tl">';
   for(var i=w;i<b;i++){var ev=tm.filter(function(x){return Math.floor(hm(x.time)/60)===i});
@@ -875,7 +897,7 @@ function listPart(t){var id=t.id,mk=t.by?curMk(id):'',rs=recs(id).slice(),c=cf(t
 function recView(){var t=TOOL[S.vid],r=S.rid?rget(t.id,S.rid):null,v=r||{};
   if(!r)t.f.forEach(function(f){if(f[2]==='d'&&(f[0]===t.by||f[0]==='d'))v[f[0]]=t.by&&curMk(t.id)!==TMK?curMk(t.id)+'-01':TD});
   return head(r?'Change <em>this one</em>':'Add <em>one</em>',t.t,backLabel())+'<form class="card" id="recform" data-f="rec">'+t.f.map(function(f){return field(f,v[f[0]],'r')}).join('')+
-    '<div class="fb"><button class="btn" type="submit">save</button>'+(r?'<button type="button" class="btn ghost" data-act="recdel">'+(S.confirm==='rec'?'tap again to delete':'delete')+'</button>':'')+'</div></form>'}
+    '<div class="fb"><button class="btn" type="submit">save</button>'+(r?'<button type="button" class="btn ghost" data-act="recdel">'+(S.confirm==='rec'?'tap again to delete':'delete')+'</button>':'')+'</div>'+(t.cal?calBtns(t.yearly?'It comes back every year.':t.roll?'It repeats every month.':''):'')+'</form>'}
 function chkState(id){return S.chk[id]||(S.chk[id]={on:{},add:{},off:{}})}
 function chkItems(t,gi){var c=chkState(t.id);return t.g[gi][1].concat(c.add[gi]||[]).filter(function(x){return !c.off[gi+'|'+x]})}
 function chkCount(t){var c=chkState(t.id),n=0,d=0;t.g.forEach(function(g,gi){chkItems(t,gi).forEach(function(x){n++;if(c.on[gi+'|'+x])d++})});return [d,n]}
@@ -948,6 +970,7 @@ function chime(){try{var A=window.AudioContext||window.webkitAudioContext,c=new 
 function fstart(sec){clearInterval(F.iv);F.left=sec;F.end=Date.now()+sec*1000;F.done=false;F.iv=setInterval(function(){if(!F)return;F.left=Math.max(0,Math.round((F.end-Date.now())/1000));var k=el('fclock');if(k)k.textContent=fclock();if(F.left===0){clearInterval(F.iv);F.done=true;chime();sheet()}},500)}
 function fstop(){if(F){clearInterval(F.iv);F=null}}
 function sheet(){var s=el('sheet');
+  if(CAL){s.innerHTML='<div class="sheetin" role="dialog" aria-modal="true" aria-label="put it on my calendar"><div class="sh"><h2>Put it on <em>my calendar</em></h2><button type="button" class="x" data-act="cclose" aria-label="close">&times;</button></div><p class="vsub"><b>'+esc(CAL.t)+'</b>, '+esc(fmt(CAL.d))+(CAL.time?' at '+tm12(CAL.time):'')+'</p><div class="fb"><button type="button" class="btn" data-act="cgo">Google Calendar</button><button type="button" class="btn ghost" data-act="cics">Apple, Outlook or other</button></div><p class="hint">Opens your calendar with this filled in. Tap save there too.</p></div>';s.hidden=false;return}
   if(F){var ft=task(F.id);s.innerHTML='<div class="sheetin focus" role="dialog" aria-modal="true" aria-label="5 minute start"><p class="hand">'+(F.done?'time. that counts.':'you only have to do this until it rings.')+'</p><h2>'+esc(ft?ft.t:'')+'</h2><div class="clock" id="fclock">'+fclock()+'</div>'+(F.done?'<button type="button" class="btn" data-act="fmore">5 more minutes</button>':'')+'<button type="button" class="btn'+(F.done?' ghost':'')+'" data-act="fdone">I did it</button><button type="button" class="btn ghost" data-act="fstop">'+(F.done?'stop here':'stop')+'</button></div>';s.hidden=false;return}
   if(!Q){s.hidden=true;s.innerHTML='';return}
   var kinds=[['dump','Brain dump'],['task','A to-do'],['event','A plan'],['spend','Money spent'],['groc','Groceries']],k=Q.kind,h='<div class="sheetin" role="dialog" aria-modal="true" aria-label="quick add"><div class="sh"><h2>Add <em>something</em></h2><button type="button" class="x" data-act="qclose" aria-label="close">&times;</button></div><div class="seg">'+kinds.map(function(x){return '<button type="button" data-act="qkind" data-k="'+x[0]+'" aria-pressed="'+(k===x[0])+'">'+x[1]+'</button>'}).join('')+'</div><form data-f="quick">';
@@ -988,11 +1011,16 @@ function render(){var wn=el('wname');if(wn&&!S.started)S.name=wn.value.trim();va
   if(keep&&el(keep))try{el(keep).focus()}catch(e){}}
 /* actions */
 function task(id){for(var i=0;i<S.tasks.length;i++)if(S.tasks[i].id===id)return S.tasks[i];return null}
-document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b){if(e.target.id==='sheet'){Q=null;sheet()}return}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b){if(e.target.id==='sheet'){Q=null;CAL=null;sheet()}return}
   var a=b.dataset.act,id=b.dataset.id,t,r,c,g;
   if(a!=='menu')document.body.classList.remove('menu');
   if(a!=='recdel'&&a!=='wipe'&&a!=='gridreset')S.confirm='';
   switch(a){
+  case 'gcal':case 'ical':t=TOOL[S.vid];c=t&&calFromForm(t);if(!c){toast('Add the date first.');return}if(a==='gcal')calGoogle(c);else calFile(c);return;
+  case 'ecal':g=S.events.filter(function(x){return x.id===id})[0];if(!g)return;CAL={t:g.t,d:g.d,time:g.time||'',end:'',rep:'',note:''};sheet();return;
+  case 'cgo':if(CAL)calGoogle(CAL);CAL=null;sheet();return;
+  case 'cics':if(CAL)calFile(CAL);CAL=null;sheet();return;
+  case 'cclose':CAL=null;sheet();return;
   case 'tab':tab(b.dataset.t);return;
   case 'menu':document.body.classList.toggle('menu');return;
   case 'findopen':document.body.classList.toggle('finding');if(document.body.classList.contains('finding'))el('find').focus();return;
