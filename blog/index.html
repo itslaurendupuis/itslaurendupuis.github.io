@@ -127,6 +127,12 @@ footer a{color:var(--muted)}
 .post p{margin:8px 0 0;font-size:15px;color:var(--muted)}
 .post img{width:96px;height:auto;border:5px solid var(--ink);border-radius:18px;transform:rotate(3deg)}
 
+/* topic buttons: a new topic = one button here + data-topic on its posts. Links like /blog/#outfits open that topic. */
+.topics{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.topics[hidden],.post[hidden]{display:none}
+.topics button{font:700 15px/1 var(--body);color:var(--ink);background:var(--petal);border:1.5px solid var(--ink);border-radius:999px;padding:0 18px;min-height:46px;cursor:pointer}
+.topics button[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+
 :root{--ital:#7B5136}
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--ital:#E2C7A8}}
 :root[data-theme="dark"]{--ital:#E2C7A8}
@@ -140,32 +146,51 @@ footer a{color:var(--muted)}
     <h1>Motherhood, <em>the honest version</em></h1>
     <p class="dek">I'm a boy mom x2 in south Louisiana, and I was diagnosed with severe postpartum depression in August 2026. I write here about what it really looks like and what helps me on the hard days.</p>
   </header>
-  <a class="post" href="/blog/casual-winter-mom-outfits/">
-    <div><span class="kicker">Dec 17, 2026</span><h2>8 casual winter mom outfits (that take no effort)</h2><p>For the car line, errands and the days you're not leaving the house. Every piece is linked.</p></div>
+  <div class="topics" role="group" aria-label="Pick a topic" hidden>
+    <button type="button" data-t="all" aria-pressed="true">All posts</button>
+    <button type="button" data-t="postpartum" aria-pressed="false">Postpartum</button>
+    <button type="button" data-t="outfits" aria-pressed="false">Outfits</button>
+    <button type="button" data-t="finds" aria-pressed="false">Gifts + finds</button>
+  </div>
+  <a class="post" data-topic="outfits" href="/blog/casual-winter-mom-outfits/">
+    <div><span class="kicker">Outfits · Dec 17, 2026</span><h2>8 casual winter mom outfits (that take no effort)</h2><p>For the car line, errands and the days you're not leaving the house. Every piece is linked.</p></div>
     <img src="/blog/casual-winter-mom-outfits/img/puffer-vest.jpg" alt="" width="840" height="1260">
   </a>
-  <a class="post" href="/blog/zurzuvae-insurance-denied/">
-    <div><span class="kicker">Dec 5, 2026</span><h2>Zurzuvae insurance denied? How I still got it</h2><p>My exact approval steps: the specialty pharmacy, the prior authorization, the denial and the grant.</p></div>
+  <a class="post" data-topic="postpartum" href="/blog/zurzuvae-insurance-denied/">
+    <div><span class="kicker">Postpartum · Dec 5, 2026</span><h2>Zurzuvae insurance denied? How I still got it</h2><p>My exact approval steps: the specialty pharmacy, the prior authorization, the denial and the grant.</p></div>
     <img src="/img/pins/z3-insurance-D.jpg" alt="" width="600" height="900">
   </a>
-  <a class="post" href="/blog/how-sleepy-does-zurzuvae-make-you/">
-    <div><span class="kicker">Dec 5, 2026</span><h2>How sleepy does Zurzuvae make you? My real sleep numbers</h2><p>My Apple Watch screens from the first two days, and how I planned around it.</p></div>
+  <a class="post" data-topic="postpartum" href="/blog/how-sleepy-does-zurzuvae-make-you/">
+    <div><span class="kicker">Postpartum · Dec 5, 2026</span><h2>How sleepy does Zurzuvae make you? My real sleep numbers</h2><p>My Apple Watch screens from the first two days, and how I planned around it.</p></div>
     <img src="/img/blog/zurzuvae-sleep-sep7.jpg" alt="" width="640" height="1287">
   </a>
-  <a class="post" href="/blog/zurzuvae-experience/">
-    <div><span class="kicker">Dec 5, 2026</span><h2>My Zurzuvae experience: what my 14 days were really like</h2><p>The approval steps, the 17-hour sleep, and the day I caught myself singing again.</p></div>
+  <a class="post" data-topic="postpartum" href="/blog/zurzuvae-experience/">
+    <div><span class="kicker">Postpartum · Dec 5, 2026</span><h2>My Zurzuvae experience: what my 14 days were really like</h2><p>The approval steps, the 17-hour sleep, and the day I caught myself singing again.</p></div>
     <img src="/img/blog/zurzuvae-sleep-sep6.jpg" alt="" width="640" height="1287">
   </a>
-  <a class="post" href="/blog/viral-christmas-gifts-boy-mom/">
-    <div><span class="kicker">Gift guide · Dec 1, 2026</span><h2>The viral stuff actually on my Christmas list this year (boy mom of 2 edition)</h2><p>The TikTok blanket, a LEGO Pikachu, the Shark vacuum and a few stocking stuffers.</p></div>
+  <a class="post" data-topic="finds" href="/blog/viral-christmas-gifts-boy-mom/">
+    <div><span class="kicker">Gifts + finds · Dec 1, 2026</span><h2>The viral stuff actually on my Christmas list this year (boy mom of 2 edition)</h2><p>The TikTok blanket, a LEGO Pikachu, the Shark vacuum and a few stocking stuffers.</p></div>
     <img src="/blog/viral-christmas-gifts-boy-mom/img/lego-pikachu.jpg" alt="" width="900" height="723" style="border-radius:14px">
   </a>
-  <a class="post" href="/blog/high-functioning-postpartum-depression/">
-    <div><span class="kicker">Dec 1, 2026</span><h2>High-functioning postpartum depression: what it really looked like for me</h2><p>I was getting everything done, and nobody could tell I was falling apart.</p></div>
+  <a class="post" data-topic="postpartum" href="/blog/high-functioning-postpartum-depression/">
+    <div><span class="kicker">Postpartum · Dec 1, 2026</span><h2>High-functioning postpartum depression: what it really looked like for me</h2><p>I was getting everything done, and nobody could tell I was falling apart.</p></div>
     <img src="/waitlist/img/2-morning.jpg" alt="" width="480" height="1039">
   </a>
   <div class="help">Not okay right now? Call or text <a href="tel:988">988</a>. For moms, 24/7: call or text <a href="tel:18338526262">1-833-852-6262</a>. If you might hurt yourself or someone else, call 911.</div>
   <footer><p>© 2026 Lauren Dupuis · <a href="/">Home</a> · <a href="/letter/">A letter for you</a></p></footer>
 </div>
+<script>
+(function(){
+  var box=document.querySelector('.topics'),btns=[].slice.call(box.querySelectorAll('button')),posts=[].slice.call(document.querySelectorAll('.post'));
+  function show(t){
+    if(!btns.some(function(b){return b.dataset.t===t}))t='all';
+    btns.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.t===t)});
+    posts.forEach(function(p){p.hidden=t!=='all'&&p.dataset.topic!==t});
+  }
+  btns.forEach(function(b){b.onclick=function(){var t=b.dataset.t;show(t);history.replaceState(null,'',t==='all'?location.pathname:'#'+t)}});
+  addEventListener('hashchange',function(){show(location.hash.slice(1))});
+  box.hidden=false;show(location.hash.slice(1));
+})();
+</script>
 </body>
 </html>
