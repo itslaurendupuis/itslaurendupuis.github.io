@@ -339,6 +339,9 @@ button.hlb::after{content:"";position:absolute;inset:0}
 .tev{position:relative;z-index:1;display:flex;align-items:center;gap:8px;width:100%;min-height:30px;padding:3px 4px 3px 10px;border-radius:8px;background:var(--oat);border-left:3px solid var(--cocoa);font-size:14.5px;font-weight:600;text-align:left}
 .tev i{flex:none;font-style:normal;font-weight:500;font-size:12.5px;color:var(--mut)}.tev span{flex:1}.tev .x{width:30px;height:30px;font-size:18px}
 .tev.lk{border-left-color:var(--clay);padding-right:10px}
+.tev.ext{background:transparent;border:1px dashed var(--clay);border-left:3px solid var(--caramel);padding-right:10px;font-weight:500}.tev.ext .src{max-width:40%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.feed{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:10px 0;border-bottom:1px solid var(--latte)}.feed .fb{margin:0}.fdt{display:flex;flex-direction:column;min-width:0}.fdt i{font-style:normal;font-size:13px;color:var(--mut)}.fdt i.bad{color:var(--cocoa)}
+.feedadd{display:grid;grid-template-columns:2fr 1fr auto;gap:10px;align-items:end;margin:14px 0}.feedadd .fld{margin:0}@media (max-width:560px){.feedadd{grid-template-columns:1fr}}
 .nowl{position:absolute;left:-8px;right:0;height:0;border-top:2px solid var(--caramel);z-index:2;pointer-events:none}.nowl::before{content:"";position:absolute;left:-3px;top:-5px;width:8px;height:8px;border-radius:50%;background:var(--caramel)}
 .hbar{display:flex;justify-content:space-between;gap:10px;margin:0 0 14px}
 .pillb{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:700;color:var(--cocoa)}
@@ -580,9 +583,118 @@ window.LP_AREAS=[
 ]}
 ];
 
+/* Reads a calendar feed (.ics text from Apple, Google or Outlook) and lists its events between two dates,
+   in this device's own time. Handles repeats (daily, weekly, monthly, yearly), skipped dates, single dates
+   that were moved or cancelled, all-day and multi-day events, and time zones. Used by app.js as LP_ICS.list(). */
+(function(root){
+'use strict';
+var WIN={'Eastern Standard Time':'America/New_York','Central Standard Time':'America/Chicago','Mountain Standard Time':'America/Denver','US Mountain Standard Time':'America/Phoenix','Pacific Standard Time':'America/Los_Angeles','Alaskan Standard Time':'America/Anchorage','Hawaiian Standard Time':'Pacific/Honolulu','Atlantic Standard Time':'America/Halifax','GMT Standard Time':'Europe/London','W. Europe Standard Time':'Europe/Berlin','UTC':'UTC','Coordinated Universal Time':'UTC'};
+var WD=['SU','MO','TU','WE','TH','FR','SA'],FMT={},DAY=864e5,MAXOUT=4000;
+function fmtFor(tz){if(!(tz in FMT)){try{FMT[tz]=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'})}catch(e){FMT[tz]=null}}return FMT[tz]}
+function zone(tz){if(!tz)return null;tz=String(tz).replace(/^"|"$/g,'').trim();if(WIN[tz])tz=WIN[tz];if(fmtFor(tz))return tz;
+  var m=tz.match(/([A-Za-z]+\/[A-Za-z_\-]+(?:\/[A-Za-z_\-]+)?)$/);return m&&fmtFor(m[1])?m[1]:null}
+function offset(ms,tz){var p={};fmtFor(tz).formatToParts(new Date(ms)).forEach(function(x){p[x.type]=x.value});
+  return Date.UTC(+p.year,+p.month-1,+p.day,+p.hour%24,+p.minute,+p.second)-Math.floor(ms/1000)*1000}
+/* c = a wall clock {y,m (0-11),d,h,mi,s}; tz = 'Z', a zone name, or null (this device's time) */
+function wallMs(c,tz){var g=Date.UTC(c.y,c.m,c.d,c.h,c.mi,c.s);if(tz==='Z')return g;if(!tz)return new Date(c.y,c.m,c.d,c.h,c.mi,c.s).getTime();
+  var o=offset(g,tz),ms=g-o,o2=offset(ms,tz);return o2===o?ms:g-o2}
+function p2(n){return ('0'+n).slice(-2)}
+function dstr(c){return c.y+'-'+p2(c.m+1)+'-'+p2(c.d)}
+function local(ms){var x=new Date(ms);return {d:x.getFullYear()+'-'+p2(x.getMonth()+1)+'-'+p2(x.getDate()),t:p2(x.getHours())+':'+p2(x.getMinutes())}}
+function addDays(c,n){var x=new Date(Date.UTC(c.y,c.m,c.d+n));return {y:x.getUTCFullYear(),m:x.getUTCMonth(),d:x.getUTCDate(),h:c.h,mi:c.mi,s:c.s}}
+function dayNum(c){return Math.round(Date.UTC(c.y,c.m,c.d)/DAY)}
+function dim(y,m){return new Date(Date.UTC(y,m+1,0)).getUTCDate()}
+function wday(y,m,d){return new Date(Date.UTC(y,m,d)).getUTCDay()}
+function uniq(a){return a.filter(function(x,i){return a.indexOf(x)===i}).sort(function(x,y){return x-y})}
+
+/* reading the text */
+function lines(t){return String(t).replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n')}
+function prop(l){var i=0,q=false;for(;i<l.length;i++){var ch=l[i];if(ch==='"')q=!q;else if(ch===':'&&!q)break}
+  var parts=l.slice(0,i).split(';'),params={};
+  for(var j=1;j<parts.length;j++){var e=parts[j].indexOf('=');if(e>0)params[parts[j].slice(0,e).toUpperCase()]=parts[j].slice(e+1).replace(/^"|"$/g,'')}
+  return {n:parts[0].toUpperCase(),params:params,v:l.slice(i+1)}}
+function txt(v){return v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').replace(/\s+/g,' ').trim()}
+function val(v,params){var m=String(v).trim().match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?$/);if(!m)return null;
+  return {c:{y:+m[1],m:+m[2]-1,d:+m[3],h:+(m[4]||0),mi:+(m[5]||0),s:+(m[6]||0)},allDay:!m[4],tz:m[7]?'Z':zone(params&&params.TZID)}}
+function dur(v){var m=String(v).trim().match(/^([+-])?P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/);if(!m)return 0;
+  return (m[1]==='-'?-1:1)*((+m[2]||0)*7*DAY+(+m[3]||0)*DAY+(+m[4]||0)*36e5+(+m[5]||0)*6e4+(+m[6]||0)*1e3)}
+function rule(v){var r={};v.split(';').forEach(function(x){var e=x.indexOf('=');if(e>0)r[x.slice(0,e).toUpperCase()]=x.slice(e+1).toUpperCase()});return r.FREQ?r:null}
+function parse(t){var out=[],cur=null,depth=0;
+  lines(t).forEach(function(l){if(!l)return;var p=prop(l),u=p.v.trim().toUpperCase();
+    if(p.n==='BEGIN'){if(cur)depth++;else if(u==='VEVENT')cur={ex:[]};return}
+    if(p.n==='END'){if(cur&&depth)depth--;else if(cur&&u==='VEVENT'){out.push(cur);cur=null}return}
+    if(!cur||depth)return;
+    if(p.n==='SUMMARY')cur.t=txt(p.v);
+    else if(p.n==='UID')cur.uid=p.v.trim();
+    else if(p.n==='STATUS')cur.cancel=u==='CANCELLED';
+    else if(p.n==='DTSTART')cur.s=val(p.v,p.params);
+    else if(p.n==='DTEND')cur.e=val(p.v,p.params);
+    else if(p.n==='DURATION')cur.du=dur(p.v);
+    else if(p.n==='RRULE')cur.r=rule(p.v);
+    else if(p.n==='RECURRENCE-ID')cur.rid=val(p.v,p.params);
+    else if(p.n==='EXDATE')p.v.split(',').forEach(function(x){var e=val(x,p.params);if(e)cur.ex.push(e)})});
+  return out.filter(function(e){return e.s})}
+
+/* repeats: calls cb(wall clock) for each date the rule makes, in order, until cb returns false */
+function monthDays(y,m,r,dflt){var n=dim(y,m),days=[];
+  if(r.BYMONTHDAY)r.BYMONTHDAY.split(',').forEach(function(x){var k=+x;if(k<0)k=n+1+k;if(k>=1&&k<=n)days.push(k)});
+  else if(r.BYDAY)r.BYDAY.split(',').forEach(function(x){var mm=x.match(/^([+-]?\d+)?(SU|MO|TU|WE|TH|FR|SA)$/);if(!mm)return;var w=WD.indexOf(mm[2]),all=[];
+    for(var d=1;d<=n;d++)if(wday(y,m,d)===w)all.push(d);
+    if(mm[1]){var k=+mm[1],pk=k>0?all[k-1]:all[all.length+k];if(pk)days.push(pk)}else days=days.concat(all)});
+  else if(dflt<=n)days.push(dflt);
+  days=uniq(days);
+  if(r.BYSETPOS){var sel=[];r.BYSETPOS.split(',').forEach(function(x){var k=+x,pk=k>0?days[k-1]:days[days.length+k];if(pk)sel.push(pk)});days=uniq(sel)}
+  return days}
+function repeat(s,r,fromDay,cb){var iv=Math.max(1,+r.INTERVAL||1),f=r.FREQ,c=s.c,k=0,guard=0;
+  var bym=r.BYMONTH?r.BYMONTH.split(',').map(function(x){return +x-1}):null,byd=r.BYDAY?r.BYDAY.split(',').map(function(x){return WD.indexOf(x.replace(/^[+-]?\d+/,''))}):null;
+  function at(y,m,d){return {y:y,m:m,d:d,h:c.h,mi:c.mi,s:c.s}}
+  function emit(x){if(dayNum(x)<dayNum(c))return true;return cb(x)}
+  /* jump close to the window when nothing has to be counted from the start */
+  if(!r.COUNT){var gap=fromDay-dayNum(c)-7;if(gap>0){if(f==='DAILY')k=Math.floor(gap/iv);else if(f==='WEEKLY')k=Math.floor(gap/(7*iv));else if(f==='MONTHLY')k=Math.floor(gap/(31*iv));else if(f==='YEARLY')k=Math.floor(gap/(366*iv))}}
+  var wkst=WD.indexOf(r.WKST||'MO');if(wkst<0)wkst=1;
+  for(;guard<20000;k++,guard++){var go=true,i,list;
+    if(f==='DAILY'){var x=addDays(c,k*iv);if((!bym||bym.indexOf(x.m)>=0)&&(!byd||byd.indexOf(wday(x.y,x.m,x.d))>=0))go=emit(x)}
+    else if(f==='WEEKLY'){var w0=addDays(c,-((wday(c.y,c.m,c.d)-wkst+7)%7)+k*7*iv),ds=byd&&byd.filter(function(q){return q>=0}).length?byd.filter(function(q){return q>=0}):[wday(c.y,c.m,c.d)];
+      list=uniq(ds.map(function(q){return (q-wkst+7)%7}));for(i=0;i<list.length&&go;i++)go=emit(addDays(w0,list[i]))}
+    else if(f==='MONTHLY'){var mt=c.m+k*iv,y=c.y+Math.floor(mt/12),m=mt%12;if(!bym||bym.indexOf(m)>=0){list=monthDays(y,m,r,c.d);for(i=0;i<list.length&&go;i++)go=emit(at(y,m,list[i]))}}
+    else if(f==='YEARLY'){var yy=c.y+k*iv,ms=bym||[c.m];for(var j=0;j<ms.length&&go;j++){list=r.BYDAY||r.BYMONTHDAY?monthDays(yy,ms[j],r,c.d):(c.d<=dim(yy,ms[j])?[c.d]:[]);for(i=0;i<list.length&&go;i++)go=emit(at(yy,ms[j],list[i]))}}
+    else return;
+    if(!go)return}}
+
+/* the list: every event that starts from `from` to `to` (both 'YYYY-MM-DD', this device's dates) */
+function list(text,from,to){var evs=parse(text),out=[],moved={},fromDay=dayNum(val(from.replace(/-/g,'')).c),toDay=dayNum(val(to.replace(/-/g,'')).c);
+  var fromMs=new Date(+from.slice(0,4),+from.slice(5,7)-1,+from.slice(8,10)).getTime(),toMs=new Date(+to.slice(0,4),+to.slice(5,7)-1,+to.slice(8,10)+1).getTime();
+  function key(v){return v.allDay?'D'+dstr(v.c):'T'+wallMs(v.c,v.tz)}
+  evs.forEach(function(e){if(e.rid&&e.uid)(moved[e.uid]||(moved[e.uid]={}))[key(e.rid)]=1});
+  function push(e,c){var title=e.t||'busy';
+    if(e.s.allDay){var n=1;if(e.e&&e.e.allDay)n=dayNum(e.e.c)-dayNum(e.s.c);else if(e.du)n=Math.round(e.du/DAY);n=Math.max(1,Math.min(n,14));
+      for(var i=0;i<n;i++){var x=addDays(c,i),dn=dayNum(x);if(dn>=fromDay&&dn<=toDay)out.push({d:dstr(x),time:'',end:'',t:title,uid:e.uid||''})}return}
+    var ms=wallMs(c,e.s.tz);if(ms<fromMs||ms>=toMs)return;var len=e.e&&!e.e.allDay?wallMs(e.e.c,e.e.tz)-wallMs(e.s.c,e.s.tz):e.du||0,a=local(ms),b=len>0?local(ms+len):null;
+    out.push({d:a.d,time:a.t,end:b&&b.d===a.d?b.t:'',t:title,uid:e.uid||''})}
+  evs.forEach(function(e){if(out.length>MAXOUT)return;
+    if(e.rid){if(!e.cancel)push(e,e.s.c);return}
+    if(e.cancel)return;
+    if(!e.r){push(e,e.s.c);return}
+    var r=e.r,count=r.COUNT?+r.COUNT:0,n=0,un=r.UNTIL?val(r.UNTIL,{}):null,unMs=un&&!un.allDay?wallMs(un.c,un.tz==='Z'?'Z':e.s.tz):0,unDay=un?dayNum(un.c):0;
+    var ex={},mv=e.uid&&moved[e.uid]||{};e.ex.forEach(function(x){ex[key(x)]=1;ex['D'+dstr(x.c)+(x.allDay?'':'x')]=1});
+    repeat(e.s,r,fromDay,function(c){var dn=dayNum(c);
+      if(un){if(un.allDay||e.s.allDay){if(dn>unDay)return false}else if(wallMs(c,e.s.tz)>unMs)return false}
+      if(count&&n>=count)return false;n++;
+      if(dn>toDay+1)return false;
+      var v={c:c,allDay:e.s.allDay,tz:e.s.tz},kk=key(v);
+      if(!ex[kk]&&!mv[kk])push(e,c);
+      return out.length<=MAXOUT})});
+  out.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:(a.time||'')<(b.time||'')?-1:1});
+  return out}
+
+var api={list:list};
+if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.LP_ICS=api;
+})(this);
+
 (function(){
 'use strict';
-var AREAS=window.LP_AREAS,TOOL={},KEY='citc-life-planner-v1',SAMPLE=!!window.LP_SAMPLE;
+var AREAS=window.LP_AREAS,TOOL={},KEY='citc-life-planner-v1',CKEY='citc-life-planner-cal',SAMPLE=!!window.LP_SAMPLE;
+var CAL_API='https://us-central1-finding-me-again.cloudfunctions.net/plannerCal';
 AREAS.forEach(function(a){a.tools.forEach(function(t){t.area=a.id;TOOL[t.id]=t})});
 var T=new Date();T.setHours(0,0,0,0);
 var MON='January February March April May June July August September October November December'.split(' ');
@@ -614,12 +726,31 @@ function ti(s){var p=String(s).split(' '),l=p.pop();return esc(p.join(' '))+(p.l
 function area(id){for(var i=0;i<AREAS.length;i++)if(AREAS[i].id===id)return AREAS[i];return AREAS[0]}
 
 /* state */
-function fresh(){return {v:1,name:'',started:false,sun:false,tab:'home',view:'',vid:'',rid:'',pday:TD,pmode:'day',pm:TMK,mw:'',fold:{},mk:{},open:'',areas:AREAS.filter(function(a){return a.on}).map(function(a){return a.id}),tasks:[],events:[],rec:{},chk:{},grid:{},form:{},meals:{},groc:[],habits:[],hlog:{},water:{},wgoal:8,budget:{income:0,cats:CATS.map(function(c){return {t:c,plan:0}})},lastBackup:0,instHide:false,real:false,dump:[],dumped:false,door:['keys','wallet','phone','charger','lock the door'],doorOn:{},wake:'07:00',bed:'22:00',easyDay:'',setupHide:false,inst:false,hide:{},rt:{am:['drink some water','take my meds','get dressed','eat something'],pm:['set out tomorrow\'s clothes','plug in my phone','10 minute pick up','lights out']},rtOn:{},rtTab:'',focus:{},q:''}}
+function fresh(){return {v:1,name:'',started:false,sun:false,tab:'home',view:'',vid:'',rid:'',pday:TD,pmode:'day',pm:TMK,mw:'',fold:{},mk:{},open:'',areas:AREAS.filter(function(a){return a.on}).map(function(a){return a.id}),tasks:[],events:[],rec:{},chk:{},grid:{},form:{},meals:{},groc:[],habits:[],hlog:{},water:{},wgoal:8,budget:{income:0,cats:CATS.map(function(c){return {t:c,plan:0}})},lastBackup:0,instHide:false,real:false,dump:[],dumped:false,door:['keys','wallet','phone','charger','lock the door'],doorOn:{},wake:'07:00',bed:'22:00',easyDay:'',setupHide:false,inst:false,hide:{},rt:{am:['drink some water','take my meds','get dressed','eat something'],pm:['set out tomorrow\'s clothes','plug in my phone','10 minute pick up','lights out']},rtOn:{},rtTab:'',focus:{},q:'',feeds:[]}}
 var S;
 function load(){try{var r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.v===1){var f=fresh();for(var k in f)if(!(k in r))r[k]=f[k];return r}}catch(e){}return null}
 function save(){if(SAMPLE&&!S.real)return;try{localStorage.setItem(KEY,JSON.stringify(S));warn(false)}catch(e){warn(true)}}
 function warn(on){var w=el('savewarn');if(w)w.hidden=!on}
 S=load()||(SAMPLE&&window.LP_SAMPLE(fresh,iso,T,add,wk0s))||fresh();
+/* linked calendars (Apple, Google, Outlook): S.feeds=[{id,name,url,on}]. Their events live in their own box (CKEY): {ev:{feedId:[{d,time,end,t,uid}]},at:{feedId:ms},err:{feedId:text}} */
+var EXT={ev:{},at:{},err:{}},EXTC=null,BUSY={};
+try{var xr=JSON.parse(localStorage.getItem(CKEY)||'null');if(xr&&xr.ev)EXT={ev:xr.ev,at:xr.at||{},err:xr.err||{}}}catch(e){}
+if(SAMPLE&&!S.real&&window.LP_SAMPLE_CAL)EXT=window.LP_SAMPLE_CAL(iso,T,add);
+function extSave(){if(SAMPLE&&!S.real)return;try{localStorage.setItem(CKEY,JSON.stringify(EXT))}catch(e){}}
+function norm(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'')}
+function extDays(){if(EXTC)return EXTC;EXTC={};(S.feeds||[]).forEach(function(f){if(!f.on)return;(EXT.ev[f.id]||[]).forEach(function(e){(EXTC[e.d]||(EXTC[e.d]=[])).push({t:e.t,time:e.time||'',end:e.end||'',k:f.name||'my calendar',ext:1,f:f.id,uid:e.uid||''})})});return EXTC}
+function extOn(d,mine){var l=extDays()[d]||[];if(!l.length||!mine)return l;var have={};mine.forEach(function(x){have[norm(x.t)]=1});return l.filter(function(e){return !have[norm(e.t)]})}
+function ago(ms){var m=Math.round((Date.now()-ms)/6e4);return m<2?'just now':m<60?m+' minutes ago':m<120?'an hour ago':m<1440?Math.round(m/60)+' hours ago':fmt(iso(new Date(ms)),'short')}
+function calOk(u){return /(^|[\/.])(icloud\.com|calendar\.google\.com|outlook\.(live|office365|office)\.com)([\/:]|$)/i.test(String(u).replace(/^\w+:\/\//,'/'))}
+function soft(){var a=document.activeElement;if(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&a.value&&el('app').contains(a))return;render()}
+function syncCals(force){if(SAMPLE&&!S.real)return;var now=Date.now();
+  (S.feeds||[]).forEach(function(f){if(!f.on||BUSY[f.id])return;if(!force&&EXT.at[f.id]&&now-EXT.at[f.id]<15*6e4)return;BUSY[f.id]=1;
+    fetch(CAL_API,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:f.url})})
+    .then(function(r){if(r.ok)return r.text();return r.json().then(function(j){throw {srv:j&&j.error||''}},function(){throw {srv:''}})})
+    .then(function(txt){if(!window.LP_ICS)throw {srv:''};EXT.ev[f.id]=window.LP_ICS.list(txt,add(TD,-14),add(TD,120));EXT.at[f.id]=Date.now();delete EXT.err[f.id]})
+    .catch(function(e){EXT.err[f.id]=navigator.onLine===false?'No wifi right now. Your last copy is still showing.':(e&&e.srv)||'The calendar did not answer. Your last copy is still showing.'})
+    .then(function(){delete BUSY[f.id];EXTC=null;extSave();soft()})});
+  if(force)soft()}
 function wk0s(s,sun){var d=parse(s),o=sun?d.getDay():(d.getDay()+6)%7;return add(s,-o)}
 S.pday=TD;S.pm=TMK;S.mw='';S.open='';
 var DN0={};DN0[TD]=(S.doorOn||{})[TD]||{};S.doorOn=DN0;
@@ -664,6 +795,7 @@ function calFile(ev){var a=document.createElement('a');a.href='data:text/calenda
 function calBtns(rep){return '<div class="calrow"><p class="lab2">Put it on my calendar</p><div class="fb"><button type="button" class="btn sm ghost" data-act="gcal">Google Calendar</button><button type="button" class="btn sm ghost" data-act="ical">Apple, Outlook or other</button></div><p class="hint">Opens your calendar with this filled in. Tap save there too.'+(rep?' '+rep:'')+'</p></div>'}
 function dayItems(d){var out=S.events.filter(function(e){return e.d===d}).map(function(e){return {t:e.t,time:e.time||'',id:e.id}});
   coming(0).forEach(function(c){if(c.go==='tool'&&c.d===d)out.push({t:c.t,time:c.time||'',k:c.k,amt:c.amt,tool:c.id})});
+  extOn(d,out.slice()).forEach(function(e){out.push(e)});
   out.sort(function(a,b){var x=a.time||'99',y=b.time||'99';return x<y?-1:x>y?1:0});return out}
 function nextUp(){var now=nowMin();return dayItems(TD).filter(function(x){return x.time&&hm(x.time)>now})[0]||null}
 function easyOn(){return S.easyDay===TD}
@@ -686,7 +818,9 @@ function coming(n){var out=[];
   Object.keys(TOOL).forEach(function(id){var t=TOOL[id];if(!on(t.area))return;var c=cf(t);
     if(t.cal)recs(id).forEach(function(r){var d=r[t.cal];if(t.yearly&&d){d=TD.slice(0,4)+d.slice(4);if(d<TD)d=(+TD.slice(0,4)+1)+d.slice(4)}if(d&&!(c&&r[c])&&d>=add(TD,-45))out.push({d:d,t:r[mainK(t)],k:t.one||t.t,amt:t.amt?r[t.amt]:'',time:r[tmKey(t)]||'',go:'tool',id:id})});
     if(t.every)recs(id).forEach(function(r){var ev=num(r[t.every[0]]);if(ev&&r[t.every[1]])out.push({d:add(r[t.every[1]],ev),t:r[mainK(t)],k:t.one,go:'tool',id:id})})});
-  out.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:0});return n?out.slice(0,n):out}
+  var mine={},seen={},xd=extDays(),end=add(TD,60);out.forEach(function(c){mine[c.d+'|'+norm(c.t)]=1});
+  Object.keys(xd).sort().forEach(function(d){if(d<TD||d>end)return;xd[d].forEach(function(e){var k=e.f+'|'+(e.uid||norm(e.t));if(seen[k]||mine[d+'|'+norm(e.t)])return;seen[k]=1;out.push({d:d,t:e.t,k:(e.time?tm12(e.time)+' \u00b7 ':'')+e.k,time:e.time,go:'day',id:d,ext:1})})});
+  out.sort(function(a,b){return a.d<b.d?-1:a.d>b.d?1:(a.time||'99')<(b.time||'99')?-1:1});return n?out.slice(0,n):out}
 function habitsToday(){var l=S.hlog[TD]||{},d=0;S.habits.forEach(function(h){if(l[h.id])d++});return [d,S.habits.length]}
 function moodOn(d){var g=(S.grid.mood||{})[d.slice(0,7)]||{};return g[+d.slice(8)]||0}
 
@@ -739,12 +873,12 @@ function doorTile(){var o=S.doorOn[TD]||{},ed=S.edit==='door',dn=S.door.filter(f
 function streak(id){var n=0,d=TD;if(!(S.hlog[d]||{})[id])d=add(d,-1);while((S.hlog[d]||{})[id]){n++;d=add(d,-1)}return n}
 function hr12(i){var h=i%24;return (h%12||12)+(h<12?' am':' pm')}
 function weekStrip(){var w=wk0(TD),dated={},h='<div class="wk" role="group" aria-label="this week">';coming(0).forEach(function(c){dated[c.d]=1});
-  for(var i=0;i<7;i++){var d=add(w,i),has=dated[d]||tasksOn(d).some(function(t){return !t.done});
+  for(var i=0;i<7;i++){var d=add(w,i),has=dated[d]||extOn(d).length||tasksOn(d).some(function(t){return !t.done});
     h+='<button type="button"'+(d===TD?' class="now"':'')+' data-act="day" data-id="'+d+'" aria-label="open '+fmt(d)+'">'+DAY[parse(d).getDay()].slice(0,2)+'<b>'+parse(d).getDate()+'</b>'+(has?'<u></u>':'')+'</button>'}
   return h+'</div>'}
 function timeline(d){var it=dayItems(d),any=it.filter(function(x){return !x.time}),tm=it.filter(function(x){return x.time}),w=Math.floor(hm(S.wake)/60),b=Math.ceil(hm(S.bed)/60),now=nowMin(),nh=Math.floor(now/60),h='';
   if(b<=w)b=24;tm.forEach(function(x){var q=Math.floor(hm(x.time)/60);if(q<w)w=q;if(q>=b)b=q+1});
-  function chip(e){return e.tool?'<button type="button" class="tev lk" data-act="go" data-v="tool" data-id="'+e.tool+'">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><i>'+esc(e.k)+(e.amt?' &middot; '+money(num(e.amt)):'')+'</i></button>':'<div class="tev">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><button type="button" class="cb" data-act="ecal" data-id="'+e.id+'" aria-label="put '+esc(e.t)+' on my calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button><button type="button" class="x" data-act="edel" data-id="'+e.id+'" aria-label="remove '+esc(e.t)+'">&times;</button></div>'}
+  function chip(e){return e.ext?'<div class="tev ext">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><i class="src">'+esc(e.k)+'</i></div>':e.tool?'<button type="button" class="tev lk" data-act="go" data-v="tool" data-id="'+e.tool+'">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><i>'+esc(e.k)+(e.amt?' &middot; '+money(num(e.amt)):'')+'</i></button>':'<div class="tev">'+(e.time?'<i>'+tm12(e.time)+'</i>':'')+'<span>'+esc(e.t)+'</span><button type="button" class="cb" data-act="ecal" data-id="'+e.id+'" aria-label="put '+esc(e.t)+' on my calendar"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v5M9.5 15.5h5"/></svg></button><button type="button" class="x" data-act="edel" data-id="'+e.id+'" aria-label="remove '+esc(e.t)+'">&times;</button></div>'}
   if(any.length)h+='<div class="anyt"><span class="hlb">any time</span><div class="hs">'+any.map(chip).join('')+'</div></div>';
   h+='<div class="tl">';
   for(var i=w;i<b;i++){var ev=tm.filter(function(x){return Math.floor(hm(x.time)/60)===i});
@@ -811,7 +945,7 @@ function homeView(){var hr=new Date().getHours(),gr=hr<12?'Good morning':hr<17?'
     '<button type="button" class="link" data-act="pgo" data-m="all">See the whole to-do list</button></section>'+(show('dump')?dumpTile():'')+'</div>';
   h+='<section class="hc plan"><div class="sh"><h3>Today\'s plan</h3><button type="button" class="link in" data-act="qevent" data-d="'+TD+'" data-tm="">+ add a plan</button></div><p class="nextup">'+(nx?'<b>Next up</b> &middot; '+esc(nx.t)+' at '+tm12(nx.time):'Nothing else with a time today.')+'</p>'+timeline(TD)+'<p class="hint">Tap an hour to add something there.</p></section></div>';
   h+='<div class="hbar"><button type="button" class="pillb" data-act="print">Print today</button><button type="button" class="pillb" data-act="custom">Change what shows here</button></div><div class="tiles">';
-  if(show('coming')){var cm=coming(5);h+='<div class="tile coming"><span class="lab">Coming up<button type="button" class="link in" data-act="pgo" data-m="month">calendar</button></span>'+(cm.length?cm.map(crow).join(''):'<span class="sub">Bills, birthdays and appointments show up here when they have a date.</span>')+'</div>'}
+  if(show('coming')){var cm=coming(5);h+='<div class="tile coming"><span class="lab">Coming up<button type="button" class="link in" data-act="pgo" data-m="month">calendar</button></span>'+(cm.length?cm.map(crow).join(''):'<span class="sub">Bills, birthdays and appointments show up here when they have a date. You can link your Apple or Google calendar in Settings.</span>')+'</div>'}
   if(on('meals')&&(show('dinner')||show('groc'))){var gl=S.groc.filter(function(x){return !x.done});
     h+='<div class="tile food">'+(show('dinner')?'<span class="lab">Tonight<button type="button" class="link in" data-act="go" data-v="tool" data-id="mealwk">meal plan</button></span><span class="big serif">'+(din?esc(din):'<em>nothing planned yet</em>')+'</span>':'')+
       (show('groc')?'<span class="lab'+(show('dinner')?' mt':'')+'">Grocery list<button type="button" class="link in" data-act="go" data-v="tool" data-id="groc">full list</button></span>'+gl.slice(0,3).map(function(x){return '<button type="button" class="hmini" data-act="gtick" data-id="'+x.id+'" aria-pressed="false"><i class="tick"></i><span>'+esc(x.t)+'</span></button>'}).join('')+(gl.length>3?'<span class="sub">and '+(gl.length-3)+' more</span>':'')+'<form class="addrow" data-f="groch"><input id="gh" autocomplete="off" placeholder="add to the list" aria-label="add to the grocery list"><button class="btn sm" type="submit">add</button></form>':'')+'</div>'}
@@ -853,7 +987,7 @@ function monthPart(){var mk=S.pm,first=parse(mk+'-01'),off=S.sun?first.getDay():
   for(var b=0;b<off;b++)h+='<span></span>';
   var cm=coming(0),dated={};cm.forEach(function(c){dated[c.d]=1});
   for(var d=1;d<=n;d++){var s=mk+'-'+('0'+d).slice(-2),ts=tasksOn(s).filter(function(t){return !t.done}).length;
-    h+='<button type="button" class="cc'+(s===TD?' now':'')+'" data-act="day" data-id="'+s+'" aria-label="'+fmt(s)+'">'+d+'<i>'+(ts?'<u class="d1"></u>':'')+(dated[s]?'<u class="d2"></u>':'')+'</i></button>'}
+    h+='<button type="button" class="cc'+(s===TD?' now':'')+'" data-act="day" data-id="'+s+'" aria-label="'+fmt(s)+'">'+d+'<i>'+(ts?'<u class="d1"></u>':'')+(dated[s]||extOn(s).length?'<u class="d2"></u>':'')+'</i></button>'}
   return h+'</div><p class="legend"><u class="d1"></u> to-dos left <u class="d2"></u> something with a date</p>'}
 
 /* LIFE */
@@ -956,11 +1090,21 @@ function setView(){function f(k,t,b){var o=!!S.fold[k];return '<section class="c
   h+=f('s-me','Name and week','<label class="fld" for="setname"><span>What should I call you</span><input id="setname" autocomplete="off" value="'+esc(S.name)+'"></label><div class="seg"><button type="button" data-act="sun" data-v="0" aria-pressed="'+!S.sun+'">Weeks start Monday</button><button type="button" data-act="sun" data-v="1" aria-pressed="'+!!S.sun+'">Weeks start Sunday</button></div><div class="two"><label class="fld" for="setwake"><span>My day starts around</span><input id="setwake" type="time" value="'+esc(S.wake)+'"></label><label class="fld" for="setbed"><span>I head to bed around</span><input id="setbed" type="time" value="'+esc(S.bed)+'"></label></div><p class="hint">Home uses these two times to show how much of today is left.</p>');
   h+=f('s-areas','The parts of life I use','<p class="hint">Turn off what you don\'t need. Nothing you wrote gets deleted.</p>'+areaPick());
   h+=f('s-home','What shows on Home','<p class="hint">Turn off the boxes you don\'t use. Fewer is calmer.</p><div class="chips">'+HOMEK.map(function(x){return '<button type="button" class="chip pick" data-act="hide" data-k="'+x[0]+'" aria-pressed="'+show(x[0])+'">'+x[1]+'</button>'}).join('')+'</div>'+(S.setupHide?'<button type="button" class="link" data-act="setupshow">show Start here again</button>':''));
+  h+=f('s-cal','My other calendars',calSet(ex));
   h+=f('s-back','Backups',ex?'<p class="hint">Backups work in your own copy, not in this example.</p>':'<p class="hint">Everything lives on this device only. Save a backup file now and then, and keep it somewhere safe.'+(S.lastBackup?' Last backup: '+fmt(iso(new Date(S.lastBackup)),'short')+'.':'')+'</p><div class="fb"><button type="button" class="btn sm" data-act="backup">save a backup</button><button type="button" class="btn ghost sm" data-act="restore">bring back a backup</button></div><p class="hint" id="bmsg"></p>');
   h+=f('s-inst','Put it on my home screen','<ol class="steps"><li><b>iPhone or iPad:</b> open this page in Safari, tap the share button, then tap Add to Home Screen.</li><li><b>Android:</b> open it in Chrome, tap the three dots, then tap Add to Home screen.</li><li><b>Computer:</b> bookmark this page, or use Install in the address bar in Chrome or Edge.</li></ol><p class="hint">After that it opens like any other app and works without wifi.</p>');
-  h+=f('s-priv','Where my planner lives','<ol class="steps"><li>It is saved in this browser, on this device. Nothing you type is sent anywhere, unless you tap a calendar button.</li><li>Nobody else can see it. There is no account, so there is no name, email or password to give.</li><li>Clearing this browser\'s data would clear your planner too. A backup file and the home screen step keep it safe.</li></ol>');
+  h+=f('s-priv','Where my planner lives','<ol class="steps"><li>It is saved in this browser, on this device. Nothing you type in your planner is sent anywhere. A calendar button sends only that one thing to your calendar, and a linked calendar only comes in.</li><li>Nobody else can see it. There is no account, so there is no name, email or password to give.</li><li>Clearing this browser\'s data would clear your planner too. A backup file and the home screen step keep it safe.</li></ol>');
   h+=f('s-wipe','Start over','<p class="hint">This erases everything in the planner on this device.</p><button type="button" class="btn ghost sm" data-act="wipe">'+(S.confirm==='wipe'?'tap again to erase everything':'erase everything')+'</button>');
-  return h+'<p class="foot">No account. No subscription. Nothing leaves this device unless you send it to your calendar.</p>'}
+  return h+'<p class="foot">No account. No subscription. What you type in your planner stays on this device.</p>'}
+function calSet(ex){var h='<p class="hint">Link your Apple, Google or Outlook calendar, and what is on it shows up on Today, in your hour plan, your week and your month. You still add and change those events in that calendar.</p>';
+  if(ex)return h+'<p class="hint">The example shows a linked Family calendar. Linking your own works in your own copy.</p>';
+  (S.feeds||[]).forEach(function(f){var n=(EXT.ev[f.id]||[]).filter(function(e){return e.d>=TD}).length,at=EXT.at[f.id],er=EXT.err[f.id];
+    h+='<div class="feed"><div class="fdt"><b>'+esc(f.name)+'</b><i'+(er?' class="bad"':'')+'>'+(BUSY[f.id]?'bringing it in\u2026':er?esc(er):at?'updated '+ago(at)+' \u00b7 '+n+(n===1?' event':' events')+' coming up':'not brought in yet')+'</i></div><div class="fb"><button type="button" class="chip pick" data-act="feedon" data-id="'+f.id+'" aria-pressed="'+!!f.on+'">'+(f.on?'showing':'hidden')+'</button><button type="button" class="btn ghost sm" data-act="feeddel" data-id="'+f.id+'">'+(S.confirm==='feed'+f.id?'tap again to unlink':'unlink')+'</button></div></div>'});
+  if((S.feeds||[]).length)h+='<button type="button" class="link" data-act="feedsync">bring them in again now</button>';
+  h+='<form class="feedadd" data-f="feed"><label class="fld" for="fdurl"><span>Calendar link</span><input id="fdurl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="paste the link here"></label><label class="fld" for="fdname"><span>Call it</span><input id="fdname" autocomplete="off" placeholder="Family calendar"></label><button class="btn sm" type="submit">link my calendar</button></form>';
+  h+=foldBtn('calhow','How do I get my link?',S.fold.calhow);
+  if(S.fold.calhow)h+='<ol class="steps"><li><b>Apple, on iPhone or iPad:</b> open the Calendar app and tap Calendars. Tap the little i next to the calendar you want, turn on Public Calendar, then tap Share Link and Copy. Paste it above.</li><li><b>Google, on a computer:</b> open Google Calendar, click Settings, click the calendar\'s name under Settings for my calendars, then click Integrate calendar. Copy the Secret address in iCal format and paste it above.</li><li><b>Outlook:</b> in Outlook on the web, open Settings, Calendar, Shared calendars. Under Publish a calendar, pick your calendar and Can view all details, click Publish, then copy the ICS link.</li></ol><p class="hint">Link each calendar you want to see, one at a time. New events show up within about 15 minutes, and every time you open the planner.</p>';
+  return h+'<p class="hint">Good to know: anyone who has this link can see that calendar, so keep it to yourself like a password. Your planner brings the calendar in through a small helper that hands it straight back and keeps nothing. Nothing from your planner goes out.</p>'}
 function welcomeView(){return '<section class="welcome"><p class="hand">hi. let\'s make this easy.</p><h1>Your whole life, <em>one small thing</em> at a time.</h1><form data-f="start" class="card"><label class="fld" for="wname"><span>What should I call you</span><input id="wname" autocomplete="off" value="'+esc(S.name)+'"></label><h3>Which parts of life do you want in here?</h3><p class="hint">Fewer is calmer. You can add the rest any time.</p>'+areaPick()+'<button class="btn" type="submit">open my planner</button></form><p class="foot">No account. No subscription. Works without wifi. Everything stays on this device.</p></section>'}
 
 /* quick add */
@@ -1014,10 +1158,13 @@ function task(id){for(var i=0;i<S.tasks.length;i++)if(S.tasks[i].id===id)return 
 document.addEventListener('click',function(e){var b=e.target.closest('[data-act]');if(!b){if(e.target.id==='sheet'){Q=null;CAL=null;sheet()}return}
   var a=b.dataset.act,id=b.dataset.id,t,r,c,g;
   if(a!=='menu')document.body.classList.remove('menu');
-  if(a!=='recdel'&&a!=='wipe'&&a!=='gridreset')S.confirm='';
+  if(a!=='recdel'&&a!=='wipe'&&a!=='gridreset'&&a!=='feeddel')S.confirm='';
   switch(a){
   case 'gcal':case 'ical':t=TOOL[S.vid];c=t&&calFromForm(t);if(!c){toast('Add the date first.');return}if(a==='gcal')calGoogle(c);else calFile(c);return;
   case 'ecal':g=S.events.filter(function(x){return x.id===id})[0];if(!g)return;CAL={t:g.t,d:g.d,time:g.time||'',end:'',rep:'',note:''};sheet();return;
+  case 'feedon':g=(S.feeds||[]).filter(function(x){return x.id===id})[0];if(!g)return;g.on=!g.on;EXTC=null;save();render();if(g.on)syncCals(true);return;
+  case 'feeddel':if(S.confirm!=='feed'+id){S.confirm='feed'+id;render();return}S.confirm='';S.feeds=(S.feeds||[]).filter(function(x){return x.id!==id});delete EXT.ev[id];delete EXT.at[id];delete EXT.err[id];EXTC=null;extSave();save();render();toast('Unlinked. Its events are gone from your planner.');return;
+  case 'feedsync':syncCals(true);return;
   case 'cgo':if(CAL)calGoogle(CAL);CAL=null;sheet();return;
   case 'cics':if(CAL)calFile(CAL);CAL=null;sheet();return;
   case 'cclose':CAL=null;sheet();return;
@@ -1102,6 +1249,10 @@ document.addEventListener('click',function(e){var b=e.target.closest('[data-act]
   save();render()});
 document.addEventListener('submit',function(e){var f=e.target.closest('[data-f]');if(!f)return;e.preventDefault();var k=f.dataset.f,i=f.querySelector('input'),v=i?i.value.trim():'',t,r;
   if(k==='find'){el('find').blur();return}
+  if(k==='feed'){if(!v){toast('Paste your calendar link first.');return}if(!calOk(v)){toast('That link is not from Apple, Google or Outlook calendar.');return}
+    if((S.feeds||[]).some(function(x){return x.url===v})){toast('That calendar is already linked.');return}
+    var nm=(el('fdname').value||'').trim()||(/google/i.test(v)?'Google calendar':/outlook/i.test(v)?'Outlook calendar':'Apple calendar');
+    S.feeds=(S.feeds||[]).concat([{id:uid(),name:nm.slice(0,40),url:v,on:true}]);i.value='';el('fdname').value='';save();render();syncCals(true);toast('Linked. Bringing in '+nm+'.');return}
   if(k==='start'){S.name=el('wname').value.trim();S.started=true;save();render();window.scrollTo(0,0);return}
   if(k==='rec'){t=TOOL[S.vid];r=S.rid?rget(t.id,S.rid):null;if(!r){r={id:uid()};recs(t.id).push(r)}
     t.f.forEach(function(fd){var x=el('r-'+fd[0]);if(x)r[fd[0]]=fd[2]==='c'?x.checked:x.value.trim()});
@@ -1142,6 +1293,7 @@ document.addEventListener('input',function(e){if(e.target.id!=='find')return;S.q
 function doBackup(){S.lastBackup=Date.now();try{var b=new Blob([JSON.stringify(S)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='life-planner-backup-'+TD+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},4000);toast('Backup saved to your downloads.')}catch(e){toast('The backup could not be saved here.')}}
 function cheer(b){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;var r=b.getBoundingClientRect(),s=document.createElement('span');s.className='cheer';s.textContent=['yes.','done.','that counts.','nice.'][Math.floor(Math.random()*4)];s.style.left=Math.min(innerWidth-110,r.left+r.width+6)+'px';s.style.top=(r.top-4)+'px';document.body.appendChild(s);setTimeout(function(){s.remove()},1100)}
 render();
+syncCals();setInterval(function(){syncCals()},15*6e4);document.addEventListener('visibilitychange',function(){if(!document.hidden)syncCals()});
 if(!SAMPLE&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
 })();
 
